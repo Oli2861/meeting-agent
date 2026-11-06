@@ -5,4 +5,4 @@ COPY package*.json ./
 RUN npm ci
 COPY . .
 
-ENTRYPOINT ["xvfb-run", "--auto-servernum", "node", "join.mjs"]
+ENTRYPOINT ["xvfb-run", "--auto-servernum", "node", "src/join.ts"]

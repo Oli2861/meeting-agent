@@ -1,0 +1,16 @@
+{
+  "compilerOptions": {
+    "noEmit": true,
+    "target": "esnext",
+    "module": "nodenext",
+    "rewriteRelativeImportExtensions": true,
+    "erasableSyntaxOnly": true,
+    "verbatimModuleSyntax": true,
+    "strict": true,
+    "skipLibCheck": true,
+    // dom: page.evaluate callbacks and media-layer.ts run in the browser
+    "lib": ["esnext", "dom"],
+    "types": ["node"]
+  },
+  "include": ["src"]
+}
