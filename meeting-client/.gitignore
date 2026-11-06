@@ -1,0 +1,28 @@
+# Dependencies
+node_modules/
+
+# Bot output: recordings and screenshots
+out/
+screens/
+*.wav
+
+# Playwright test runner artifacts (from codegen tests)
+test-results/
+playwright-report/
+blob-report/
+playwright/.cache/
+
+# Secrets and local config (meeting URLs contain passcodes)
+.env
+.env.*
+!.env.example
+
+# Logs
+*.log
+npm-debug.log*
+
+# OS and editor files
+.DS_Store
+.idea/
+.vscode/
+*.swp

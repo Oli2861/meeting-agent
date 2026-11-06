@@ -1,0 +1,13 @@
+node_modules/
+
+out/
+screens/
+*.wav
+!hello.wav
+test-results/
+playwright-report/
+
+.env
+.env.*
+.git/
+.DS_Store
