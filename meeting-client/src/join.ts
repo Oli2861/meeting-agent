@@ -1,18 +1,18 @@
 // Step 1: join a Teams meeting as a guest, wait for admission, stay a bit, leave.
 //
-//   node join.mjs "<meeting-url>" [seconds-in-call]
-//   BOT_NAME="Meeting Bot" node join.mjs "<meeting-url>"
+//   node src/join.ts "<meeting-url>" [seconds-in-call]
+//   BOT_NAME="Meeting Bot" node src/join.ts "<meeting-url>"
 import { chromium } from "playwright"
-import { TeamsAdapter } from "./teams-adapter.mjs"
-import { registerTeamsListeningUtilities, writeWav } from "./listeningUtilities.mjs"
-import { speakWav } from "./speak.mjs"
+import { TeamsAdapter } from "./teams-adapter.ts"
+import { registerTeamsListeningUtilities, writeWav } from "./listeningUtilities.ts"
+import { speakWav } from "./speak.ts"
 
 const url = process.argv[2]
 const stayMs = Number(process.argv[3] ?? 15) * 1000
 const name = process.env.BOT_NAME ?? "Meeting Bot"
 
 if (!url) {
-    console.error('Usage: node join.mjs "<meeting-url>" [seconds-in-call]')
+    console.error('Usage: node src/join.ts "<meeting-url>" [seconds-in-call]')
     process.exit(2)
 }
 
@@ -24,7 +24,7 @@ const browser = await chromium.launch({
         "--autoplay-policy=no-user-gesture-required",
     ],
 })
-// bypassCSP: Teams' script-src blocks the blob: URL media-layer.js loads its worklet from
+// bypassCSP: Teams' script-src blocks the blob: URL media-layer.ts loads its worklet from
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, bypassCSP: true })
 const teams = new TeamsAdapter(page, { screenshotDir: "out/screens" })
 
@@ -44,7 +44,7 @@ try {
     await teams.leave()
     success = true
 } catch (e) {
-    console.error(`[teams] failed: ${e.message}`)
+    console.error(`[teams] failed: ${e instanceof Error ? e.message : e}`)
     await teams.snap("error").catch(() => { })
 } finally {
     writeWav("out/meeting.wav")

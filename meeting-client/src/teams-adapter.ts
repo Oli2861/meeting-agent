@@ -1,8 +1,13 @@
 import fs from "node:fs"
-import { teams } from "./selectors.mjs"
+import type { Page } from "playwright"
+import { teams } from "./selectors.ts"
 
 export class TeamsAdapter {
-    constructor(page, { screenshotDir = "screens" } = {}) {
+    page: Page
+    screenshotDir: string
+    step: number
+
+    constructor(page: Page, { screenshotDir = "screens" } = {}) {
         this.page = page
         this.screenshotDir = screenshotDir
         this.step = 0
@@ -10,7 +15,7 @@ export class TeamsAdapter {
     }
 
     // Numbered screenshot per state, so a failed run shows where it got stuck
-    async snap(label) {
+    async snap(label: string) {
         this.step++
         const file = `${this.screenshotDir}/${String(this.step).padStart(2, "0")}-${label}.png`
         await this.page.screenshot({ path: file })
@@ -21,7 +26,7 @@ export class TeamsAdapter {
     // which makes Chrome show a native "Open Microsoft Teams?" dialog that Playwright
     // can't click. Turning that off keeps everything inside the page.
     // /meet/<id> links redirect to the launcher; the web app URL it wraps skips it entirely.
-    static browserOnlyUrl(url) {
+    static browserOnlyUrl(url: string) {
         const u = new URL(url)
         if (u.pathname.startsWith("/meet/")) {
             u.searchParams.set("anon", "true")
@@ -34,7 +39,7 @@ export class TeamsAdapter {
         return u.toString()
     }
 
-    async join(url, name) {
+    async join(url: string, name: string) {
         const page = this.page
         await page.goto(TeamsAdapter.browserOnlyUrl(url))
         await this.snap("launcher")

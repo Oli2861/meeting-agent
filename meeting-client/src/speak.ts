@@ -1,8 +1,9 @@
 import fs from "node:fs"
+import type { Page } from "playwright"
 
 // Reads a WAV file and returns its samples as an Int16Array.
 // Requires 16 kHz, 16-bit, mono PCM (the format the bot uses everywhere).
-export function readWav16k(path) {
+export function readWav16k(path: string): Int16Array {
     const buf = fs.readFileSync(path)
     if (buf.toString("ascii", 0, 4) !== "RIFF" || buf.toString("ascii", 8, 12) !== "WAVE") {
         throw new Error(`${path} is not a WAV file`)
@@ -38,7 +39,7 @@ export function readWav16k(path) {
 }
 
 // Sends samples to the page in 1-second chunks; the player worklet queues and plays them.
-export async function speakSamples(page, samples, chunkSize = 16000) {
+export async function speakSamples(page: Page, samples: Int16Array, chunkSize = 16000) {
     for (let i = 0; i < samples.length; i += chunkSize) {
         const chunk = Array.from(samples.subarray(i, i + chunkSize))
         await page.evaluate((s) => window.__botSpeak(s), chunk)
@@ -46,6 +47,6 @@ export async function speakSamples(page, samples, chunkSize = 16000) {
     console.log(`[speak] queued ${(samples.length / 16000).toFixed(1)} s`)
 }
 
-export async function speakWav(page, path) {
+export async function speakWav(page: Page, path: string) {
     await speakSamples(page, readWav16k(path))
 }

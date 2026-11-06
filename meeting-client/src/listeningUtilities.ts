@@ -1,8 +1,10 @@
 import fs from "node:fs"
+import type { Page } from "playwright"
+import { mediaLayer } from "./media-layer.ts"
 
-export async function registerTeamsListeningUtilities(page) {
+export async function registerTeamsListeningUtilities(page: Page) {
     // Register MyRTCPeerConnection & forward only its logs
-    await page.addInitScript({ path: "media-layer.js" })
+    await page.addInitScript(mediaLayer)
     page.on("console", (msg) => {
         const text = msg.text()
         if (text.startsWith("layer:") || text.startsWith("page:")) console.log(`[page] ${text}`)
@@ -12,9 +14,9 @@ export async function registerTeamsListeningUtilities(page) {
 
 const SAMPLE_RATE = 16000
 // used to collect data for WAV file (44-byte header + samples)
-const chunks = []
-let lastStart = null
-function onPcm(start, samples) {
+const chunks: { start: number, pcm: Int16Array }[] = []
+let lastStart: number | null = null
+function onPcm(start: number, samples: number[]) {
     // JSON array -> 16bit audio in an int array
     const pcm = Int16Array.from(samples)
     if (lastStart !== null && start !== lastStart + pcm.length) {
@@ -46,7 +48,7 @@ function onPcm(start, samples) {
 | 40–43 | Data size       | samples × 2            |
 */
 // Writes 16 kHz, 16-bit, mono PCM chunks as a WAV file
-export function writeWav(path, sampleRate = 16000) {
+export function writeWav(path: string, sampleRate = 16000) {
     if (!chunks.length) {
         console.warn("No chunks found")
         return
