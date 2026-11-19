@@ -1,12 +1,6 @@
-// Step 1: join a Teams meeting as a guest, wait for admission, stay a bit, leave.
-//
-//   node src/join.ts "<meeting-url>" [seconds-in-call]
-//   BOT_NAME="Meeting Bot" node src/join.ts "<meeting-url>"
+import { mediaLayer } from "./media-layer.ts"
 import { chromium } from "playwright"
-import { TeamsAdapter } from "./teams-adapter.ts"
-import { registerTeamsListeningUtilities, writeWav } from "./listeningUtilities.ts"
-import { speakWav } from "./speak.ts"
-
+import { TeamsManager } from "./teams-adapter.ts"
 const url = process.argv[2]
 const stayMs = Number(process.argv[3] ?? 15) * 1000
 const name = process.env.BOT_NAME ?? "Meeting Bot"
@@ -26,19 +20,37 @@ const browser = await chromium.launch({
 })
 // bypassCSP: Teams' script-src blocks the blob: URL media-layer.ts loads its worklet from
 const page = await browser.newPage({ viewport: { width: 1280, height: 800 }, bypassCSP: true })
-const teams = new TeamsAdapter(page, { screenshotDir: "out/screens" })
+import { WsClient } from "./WsClient.ts"
+import { readWav16k, writeWav } from "./utilities/audioUtilities.ts"
+
+
+const wsClient = new WsClient()
+const teams = new TeamsManager(
+    page,
+    [wsClient],
+    { screenshotDir: "out/screens" }
+)
+wsClient.addListener(teams)
+
 
 
 let success = false
 try {
 
-    await registerTeamsListeningUtilities(page)
+    // Register MyRTCPeerConnection & forward only its logs
+    await page.addInitScript(mediaLayer)
+    page.on("console", (msg) => {
+        const text = msg.text()
+        if (text.startsWith("layer:") || text.startsWith("page:")) console.log(`[page] ${text}`)
+    })
+    await page.exposeFunction("onPcm", (start: number, samples: number[]) => teams.onPcm(start, samples))
 
+    await wsClient.waitForConnection()
     await teams.join(url, name)
     await teams.awaitAdmission()
     await teams.unmute()
     await page.waitForTimeout(3000)
-    await speakWav(page, "hello.wav")
+    await teams.handleAudioFrame(readWav16k("hello.wav"))
     console.log(`[teams] in call, staying ${stayMs / 1000}s`)
     await page.waitForTimeout(stayMs)
     await teams.leave()
@@ -47,7 +59,7 @@ try {
     console.error(`[teams] failed: ${e instanceof Error ? e.message : e}`)
     await teams.snap("error").catch(() => { })
 } finally {
-    writeWav("out/meeting.wav")
+    writeWav("out/meeting.wav", teams.chunks)
     await browser.close()
 }
 
