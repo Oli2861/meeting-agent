@@ -1,17 +1,27 @@
 import fs from "node:fs"
 import type { Page } from "playwright"
 import { teams } from "./selectors.ts"
+import type { BotListener } from "./BotListener.ts"
+import type { TeamsEventListener } from "./TeamsEventListener.ts"
+import { speakSamples } from "./speak.ts"
 
-export class TeamsAdapter {
+interface TeamsAdapterConfig {
+    screenshotDir: string
+}
+
+const SAMPLE_RATE = 16000
+class TeamsAdapter {
     page: Page
     screenshotDir: string
     step: number
+    observers: TeamsEventListener[]
 
-    constructor(page: Page, { screenshotDir = "screens" } = {}) {
+    constructor(page: Page, observers: TeamsEventListener[], config: TeamsAdapterConfig) {
         this.page = page
-        this.screenshotDir = screenshotDir
         this.step = 0
-        fs.mkdirSync(screenshotDir, { recursive: true })
+        this.observers = observers
+        this.screenshotDir = config.screenshotDir
+        fs.mkdirSync(config.screenshotDir, { recursive: true })
     }
 
     // Numbered screenshot per state, so a failed run shows where it got stuck
@@ -41,7 +51,7 @@ export class TeamsAdapter {
 
     async join(url: string, name: string) {
         const page = this.page
-        await page.goto(TeamsAdapter.browserOnlyUrl(url))
+        await page.goto(TeamsManager.browserOnlyUrl(url))
         await this.snap("launcher")
 
         // Launcher only appears for links not rewritten above
@@ -59,6 +69,7 @@ export class TeamsAdapter {
         await this.snap("pre-join")
 
         await teams.joinNow(page).click()
+        await Promise.all(this.observers.map((o) => o.onJoin()))
     }
 
     // Resolves "in-call" once admitted. Logs the lobby state while waiting.
@@ -79,6 +90,8 @@ export class TeamsAdapter {
             await inCall.waitFor({ timeout: timeoutMs })
         }
         await this.snap("in-call")
+
+        await Promise.all(this.observers.map((o) => o.onAdmission()))
         return "in-call"
     }
     async unmute() {
@@ -89,11 +102,58 @@ export class TeamsAdapter {
         } else {
             console.log("[teams] mic already on (or unmute button not found)")
         }
+        await Promise.all(this.observers.map((o) => o.onUnmute()))
     }
     async leave() {
         const leave = teams.leaveButton(this.page)
         await leave.click()
         await leave.waitFor({ state: "hidden", timeout: 15_000 })
         await this.snap("left")
+        await Promise.all(this.observers.map((o) => o.onLeave()))
+    }
+
+
+
+    // used to collect data for WAV file (44-byte header + samples)
+    public chunks: { start: number, pcm: Int16Array }[] = []
+    private lastStart: number | null = null
+    async onPcm(start: number, samples: number[]) {
+        // JSON array -> 16bit audio in an int array
+        const pcm = Int16Array.from(samples)
+        if (this.lastStart !== null && start !== this.lastStart + pcm.length) {
+            console.log(`[audio] gap: expected ${this.lastStart + pcm.length}, got ${start}`)
+        }
+        this.lastStart = start
+        this.chunks.push({ start, pcm })
+        if (this.chunks.length % 10 === 0) {
+            const seconds = this.chunks.reduce((sum, c) => sum + c.pcm.length, 0) / SAMPLE_RATE
+            console.log(`[audio] ${this.chunks.length} chunks, ${seconds.toFixed(1)} s`)
+        }
+
+        await Promise.all(this.observers.map((o) => o.onAudio(start, pcm)))
+    }
+
+}
+
+export class TeamsManager extends TeamsAdapter implements BotListener {
+    private speakQueue: Promise<void> = Promise.resolve()
+
+    constructor(page: Page, observers: TeamsEventListener[], config: TeamsAdapterConfig) {
+        super(page, observers, config)
+    }
+
+    // Process received agent events
+    async handleAudioFrame(frame: Int16Array) {
+        this.speakQueue = this.speakQueue
+            .then(() => speakSamples(this.page, frame))
+            .catch((err) => console.error("[speak] failed ", err))
+    }
+    // Process received agent events
+    handleJsonEvent(event: any): void {
+        this.sendMessage(JSON.stringify(event, null, 4))
+
+    }
+    async sendMessage(msg: string) {
+        // TODO: Send msg into chat
     }
 }
