@@ -21,16 +21,42 @@ def ws(app):
         yield ws
 
 
-def test_pcm_frame_is_echoed(ws):
-    pcm = bytes(range(200))
-    ws.send_bytes(pcm)
-    assert ws.receive_bytes() == pcm
+def frame(pcm: bytes, speakers: list[str] | None = None) -> bytes:
+    """Binary frame as the client sends it: JSON header, blank line, PCM."""
+    return json.dumps({"speakers": speakers or []}).encode() + b"\r\n\r\n" + pcm
 
 
-def test_odd_length_pcm_is_dropped(ws):
-    ws.send_bytes(b"\x01\x02\x03")
-    ws.send_bytes(b"\x04\x05")
-    assert ws.receive_bytes() == b"\x04\x05"
+def send_and_confirm(ws, payload: bytes) -> dict:
+    """Send a binary frame, then an event; returns the first message the backend sends back.
+
+    The event always gets an answer, so the test can't hang waiting for audio that never comes."""
+    event = {"id": EVENT_ID, "type": "teams", "state": 1}
+    ws.send_bytes(payload)
+    ws.send_text(json.dumps(event))
+    reply = ws.receive()
+    assert reply.get("text") is not None, f"expected the event reply, got {reply}"
+    assert json.loads(reply["text"]) == event
+    return reply
+
+
+def session_audio_end(app) -> int:
+    return app.state.manager.connections[0].session.audio.last
+
+
+def test_pcm_frame_is_processed_but_not_echoed(app, ws):
+    send_and_confirm(ws, frame(bytes(range(200)), ["Anna"]))
+    assert session_audio_end(app) == 100  # 200 bytes = 100 int16 samples
+
+
+def test_odd_length_pcm_is_dropped(app, ws, caplog):
+    send_and_confirm(ws, frame(b"\x01\x02\x03"))
+    assert session_audio_end(app) == 0
+    assert "Dropping odd-length PCM chunk" in caplog.text
+
+
+def test_frame_without_header_is_dropped_and_connection_kept(app, ws):
+    send_and_confirm(ws, bytes(range(200)))
+    assert session_audio_end(app) == 0
 
 
 @pytest.mark.parametrize("state", [1, 2, 3, 4])
@@ -48,8 +74,7 @@ def test_unknown_lifecycle_state_returns_error(ws):
 def test_invalid_json_returns_error_and_keeps_connection(ws):
     ws.send_text("{not json")
     assert ws.receive_json()["error"].startswith("Invalid JSON")
-    ws.send_bytes(b"\x00\x01")
-    assert ws.receive_bytes() == b"\x00\x01"
+    send_and_confirm(ws, frame(b"\x00\x01"))
 
 
 def test_service_error_returns_error_and_keeps_connection(app, ws, monkeypatch):
@@ -59,5 +84,7 @@ def test_service_error_returns_error_and_keeps_connection(app, ws, monkeypatch):
     monkeypatch.setattr(app.state.manager.service, "handle_event", fail)
     ws.send_text(json.dumps({"id": EVENT_ID, "type": "teams", "state": 1}))
     assert ws.receive_json() == {"error": "boom"}
-    ws.send_bytes(b"\x00\x01")
-    assert ws.receive_bytes() == b"\x00\x01"
+    ws.send_bytes(frame(b"\x00\x01"))
+    ws.send_text("{not json")  # answered by the router, so it confirms the frame was handled
+    assert ws.receive_json()["error"].startswith("Invalid JSON")
+    assert session_audio_end(app) == 1

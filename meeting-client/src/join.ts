@@ -44,10 +44,12 @@ try {
         if (text.startsWith("layer:") || text.startsWith("page:")) console.log(`[page] ${text}`)
     })
     await page.exposeFunction("onPcm", (start: number, samples: number[]) => teams.onPcm(start, samples))
+    await page.exposeFunction("onSpeakers", (names: string[]) => teams.onSpeakers(names))
 
     await wsClient.waitForConnection()
     await teams.join(url, name)
     await teams.awaitAdmission()
+    await teams.startSpeakerTracking({ debug: process.env.SPEAKER_DEBUG === "1" })
     await teams.unmute()
     await page.waitForTimeout(3000)
     await teams.handleAudioFrame(readWav16k("hello.wav"))

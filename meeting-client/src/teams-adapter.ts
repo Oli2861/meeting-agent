@@ -1,6 +1,7 @@
 import fs from "node:fs"
 import type { Page } from "playwright"
-import { teams } from "./selectors.ts"
+import { speakerSelectors, teams } from "./selectors.ts"
+import { domChangeLogger, speakerObserver } from "./speaker-observer.ts"
 import type { BotListener } from "./BotListener.ts"
 import type { TeamsEventListener } from "./TeamsEventListener.ts"
 import { speakSamples } from "./speak.ts"
@@ -50,6 +51,7 @@ class TeamsAdapter {
     }
 
     async join(url: string, name: string) {
+        this.botName = name
         const page = this.page
         await page.goto(TeamsManager.browserOnlyUrl(url))
         await this.snap("launcher")
@@ -130,9 +132,23 @@ class TeamsAdapter {
             console.log(`[audio] ${this.chunks.length} chunks, ${seconds.toFixed(1)} s`)
         }
 
-        await Promise.all(this.observers.map((o) => o.onAudio(start, pcm)))
+        await Promise.all(this.observers.map((o) => o.onAudio(start, pcm, this.speakers)))
     }
 
+    // Participants Teams currently shows as speaking, without the bot itself
+    public speakers: string[] = []
+    public botName = ""
+    onSpeakers(names: string[]) {
+        const speakers = names.filter((n) => n !== this.botName)
+        if (speakers.join("\n") === this.speakers.join("\n")) return
+        this.speakers = speakers
+        console.log(`[speakers] ${speakers.length ? speakers.join(", ") : "(nobody)"}`)
+    }
+
+    async startSpeakerTracking({ debug = false } = {}) {
+        await this.page.evaluate(speakerObserver, speakerSelectors)
+        if (debug) await this.page.evaluate(domChangeLogger)
+    }
 }
 
 export class TeamsManager extends TeamsAdapter implements BotListener {

@@ -25,6 +25,18 @@ export interface TeamsLifecycleEvent extends BaseEvent {
 export type Event = TeamsLifecycleEvent /* | OtherEvent */;
 
 
+const HEADER_END = "\r\n\r\n"
+
+// Binary frame for the backend: JSON header, blank line, then little-endian int16 PCM
+export function encodePcmFrame(pcm: Int16Array, speakers: string[]): ArrayBuffer {
+    const header = new TextEncoder().encode(JSON.stringify({ speakers }) + HEADER_END)
+    const frame = new Uint8Array(header.length + pcm.byteLength)
+    frame.set(header)
+    frame.set(new Uint8Array(pcm.buffer, pcm.byteOffset, pcm.byteLength), header.length)
+    return frame.buffer
+}
+
+
 export class WsClient implements TeamsEventListener {
     private socket: WebSocket
     private listeners: BotListener[]
@@ -125,12 +137,12 @@ export class WsClient implements TeamsEventListener {
         this.socket.send(JSON.stringify(json))
     }
 
-    async sendPcmFrame(pcmFrame: Int16Array) {
+    async sendPcmFrame(pcmFrame: Int16Array, speakers: string[]) {
         await this.waitForConnection()
-        this.socket.send(pcmFrame.slice().buffer)
+        this.socket.send(encodePcmFrame(pcmFrame, speakers))
     }
-    async onAudio(idx: number, pcm: Int16Array): Promise<void> {
-        await this.sendPcmFrame(pcm)
+    async onAudio(idx: number, pcm: Int16Array, speakers: string[]): Promise<void> {
+        await this.sendPcmFrame(pcm, speakers)
     }
 
     async onJoin(): Promise<void> {
