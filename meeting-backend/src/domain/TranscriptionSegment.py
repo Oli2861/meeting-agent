@@ -1,0 +1,10 @@
+from uuid import UUID
+
+from pydantic import BaseModel
+
+
+class TranscriptSegment(BaseModel):
+    session_id: UUID
+    start: int
+    end: int
+    text: str
