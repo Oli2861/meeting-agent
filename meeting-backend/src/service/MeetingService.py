@@ -24,10 +24,10 @@ class MeetingService:
     async def handle_event(self, event: Event) -> Optional[Event]:
         return event
 
-    async def handle_pcm(self, pcm: bytes, session: Session) -> bytes:
+    async def handle_pcm(self, pcm: bytes, session: Session) -> Optional[bytes]:
         session.audio.append(pcm)
         self._process_speech_segments(pcm, session)
-        return pcm
+        return None
 
     def _process_speech_segments(self, pcm: bytes, session: Session):
         # Segment goes for longer than 30s -> queue right away
