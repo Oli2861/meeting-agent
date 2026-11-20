@@ -37,7 +37,7 @@ def test_pipeline_stores_whisper_transcript(whisper, hello_pcm):
         session = Session()
         audio = SILENCE + hello_pcm + SILENCE
         for i in range(0, len(audio), 3200):
-            await service.handle_pcm(audio[i : i + 3200], session)
+            await service.handle_pcm(audio[i : i + 3200], session, [])
         await asyncio.gather(*service.tasks)
         return store.list(session.id)
 

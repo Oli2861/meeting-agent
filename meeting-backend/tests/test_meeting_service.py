@@ -14,7 +14,7 @@ SILENCE = bytes(32000)  # 1 s
 
 async def feed(service: MeetingService, session: Session, pcm: bytes):
     for i in range(0, len(pcm), FRAME_BYTES):
-        await service.handle_pcm(pcm[i : i + FRAME_BYTES], session)
+        await service.handle_pcm(pcm[i : i + FRAME_BYTES], session, [])
     await asyncio.gather(*service.tasks, return_exceptions=True)
 
 

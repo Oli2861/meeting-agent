@@ -8,3 +8,4 @@ class TranscriptSegment(BaseModel):
     start: int
     end: int
     text: str
+    speaker: str
