@@ -4,7 +4,9 @@
   "description": "",
   "scripts": {
     "typecheck": "tsc",
-    "test:e2e": "node src/e2e/echo.ts"
+    "test:e2e": "node src/e2e/echo.ts",
+    "test": "node --test \"src/**/*.test.ts\"",
+    "test:loopback": "node src/e2e/loopback.ts"
   },
   "keywords": [],
   "author": "",
