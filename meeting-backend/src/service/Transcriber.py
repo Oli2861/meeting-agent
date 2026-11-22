@@ -11,6 +11,8 @@ class Transcriber(Protocol):
     def close(self) -> None: ...
 
 
+# https://github.com/SYSTRAN/faster-whisper
+# https://arxiv.org/abs/2307.14743
 class WhisperTranscriber(Transcriber):
     def __init__(self, model_size: str = "small") -> None:
         self.model = WhisperModel(model_size, device="cpu", compute_type="int8")

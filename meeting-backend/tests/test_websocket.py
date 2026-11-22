@@ -40,7 +40,7 @@ def send_and_confirm(ws, payload: bytes) -> dict:
 
 
 def session_audio_end(app) -> int:
-    return app.state.manager.connections[0].session.audio.last
+    return app.state.manager.connections[0].session.speech_segmenter.audio.last
 
 
 def test_pcm_frame_is_processed_but_not_echoed(app, ws):

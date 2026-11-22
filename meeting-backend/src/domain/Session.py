@@ -1,17 +1,12 @@
 from dataclasses import dataclass, field
 import uuid
 
-from service.AudioBuffer import AudioBuffer
-from service.SpeakerTimeline import SpeakerTimeline
-from service.StreamingVad import StreamingVad
 from uuid6 import uuid7
+
+from service.SpeechSegmenter import SpeechSegmenter
 
 
 @dataclass
 class Session:
-    speech_start: int = 0
-    audio: AudioBuffer = field(default_factory=AudioBuffer)
-    speakers: SpeakerTimeline = field(default_factory=SpeakerTimeline)
-
+    speech_segmenter: SpeechSegmenter = field(default_factory=SpeechSegmenter)
     id: uuid.UUID = field(default_factory=uuid7)
-    vad: StreamingVad = field(default_factory=StreamingVad)

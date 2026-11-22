@@ -59,7 +59,8 @@ class ConnectionManager:
 def split_header_pcm(b: bytes) -> Tuple[bytes, List[str]]:
     # Use same partition marker + encoding as in HTTP
     headers, sep, body = b.partition(b"\r\n\r\n")
-    assert sep is not None and len(sep) > 1, "Separator must be included"
+    if not sep:
+        raise ValueError("Frame has no header: separator missing")
     metadata = json.loads(headers.decode("utf-8"))
     speakers = metadata.get("speakers", [])
     if not isinstance(speakers, list):
