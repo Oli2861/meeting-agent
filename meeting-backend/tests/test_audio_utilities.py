@@ -5,7 +5,7 @@ from service.audio_utilities import SAMPLE_RATE, pcm_to_wav
 
 
 def test_pcm_to_wav_writes_16bit_mono_header_and_samples():
-    samples = [0, 1, -1, 32768, -32768]
+    samples = [0, 1, -1, 32767, -32768]
     pcm = struct.pack(f"<{len(samples)}h", *samples)
 
     with wave.open(pcm_to_wav(pcm), "rb") as w:
