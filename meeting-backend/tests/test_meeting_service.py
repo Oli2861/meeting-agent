@@ -3,7 +3,7 @@ import logging
 
 from adapters.InMemoryConversationStory import InMemoryConversationStore
 from adapters.Store import InMemoryTranscriptStore
-from conftest import FakeMeetingAgent, FakeTranscriber, FakeTurnDetector
+from conftest import FakeMeetingAgent, FakeOutput, FakeTextToSpeech, FakeTranscriber, FakeTurnDetector
 from domain.Session import Session
 from service.AudioBuffer import AudioBuffer
 from service.MeetingService import MeetingService
@@ -24,8 +24,8 @@ async def feed(service: MeetingService, session: Session, pcm: bytes, speakers_a
 def test_speech_segments_are_transcribed_and_stored(hello_pcm):
     async def run():
         transcriber, store = FakeTranscriber(), InMemoryTranscriptStore()
-        service = MeetingService(transcriber, store, FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore())  # type: ignore[arg-type]
-        session = Session()
+        service = MeetingService(transcriber, store, FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore(), FakeTextToSpeech())  # type: ignore[arg-type]
+        session = Session(output=FakeOutput())
         await feed(service, session, SILENCE + hello_pcm + SILENCE)
         return transcriber, store, session, service
 
@@ -44,8 +44,8 @@ def test_speech_segments_are_transcribed_and_stored(hello_pcm):
 def test_silence_is_not_transcribed():
     async def run():
         transcriber = FakeTranscriber()
-        service = MeetingService(transcriber, InMemoryTranscriptStore(), FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore())  # type: ignore[arg-type]
-        await feed(service, Session(), SILENCE * 3)
+        service = MeetingService(transcriber, InMemoryTranscriptStore(), FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore(), FakeTextToSpeech())  # type: ignore[arg-type]
+        await feed(service, Session(output=FakeOutput()), SILENCE * 3)
         return transcriber
 
     assert asyncio.run(run()).calls == []
@@ -57,8 +57,8 @@ def test_failed_transcription_is_logged(hello_pcm, caplog):
             raise RuntimeError("whisper broke")
 
     async def run():
-        service = MeetingService(FailingTranscriber(), InMemoryTranscriptStore(), FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore())  # type: ignore[arg-type]
-        await feed(service, Session(), SILENCE + hello_pcm + SILENCE)
+        service = MeetingService(FailingTranscriber(), InMemoryTranscriptStore(), FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore(), FakeTextToSpeech())  # type: ignore[arg-type]
+        await feed(service, Session(output=FakeOutput()), SILENCE + hello_pcm + SILENCE)
         await asyncio.sleep(0)  # let done callbacks run
         return service
 
@@ -72,8 +72,8 @@ def test_failed_transcription_is_logged(hello_pcm, caplog):
 def test_speech_longer_than_buffer_is_dropped_with_warning(hello_pcm, caplog):
     async def run():
         transcriber = FakeTranscriber()
-        service = MeetingService(transcriber, InMemoryTranscriptStore(), FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore())  # type: ignore[arg-type]
-        session = Session()
+        service = MeetingService(transcriber, InMemoryTranscriptStore(), FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore(), FakeTextToSpeech())  # type: ignore[arg-type]
+        session = Session(output=FakeOutput())
         session.speech_segmenter.audio = AudioBuffer(max_seconds=0.2)
         await feed(service, session, SILENCE + hello_pcm + SILENCE)
         return transcriber
@@ -109,8 +109,8 @@ def test_long_speech_is_split_into_30s_segments(caplog):
 
     async def run():
         transcriber, store = FakeTranscriber(), InMemoryTranscriptStore()
-        service = MeetingService(transcriber, store, FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore())  # type: ignore[arg-type]
-        session = Session()
+        service = MeetingService(transcriber, store, FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore(), FakeTextToSpeech())  # type: ignore[arg-type]
+        session = Session(output=FakeOutput())
         session.speech_segmenter.vad = ScriptedVad(end_after=seconds * 16000)  # type: ignore[assignment]
         await feed(service, session, speech)
         return store.list(session.id)
@@ -129,8 +129,8 @@ def test_long_speech_is_split_into_30s_segments(caplog):
 def transcribe_hello(hello_pcm, speakers_at):
     async def run():
         store = InMemoryTranscriptStore()
-        service = MeetingService(FakeTranscriber(), store, FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore())  # type: ignore[arg-type]
-        session = Session()
+        service = MeetingService(FakeTranscriber(), store, FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore(), FakeTextToSpeech())  # type: ignore[arg-type]
+        session = Session(output=FakeOutput())
         await feed(service, session, SILENCE + hello_pcm + SILENCE, speakers_at)
         return store.list(session.id)
 
@@ -159,8 +159,8 @@ def test_long_segment_keeps_labels_from_its_start(caplog):
 
     async def run():
         store = InMemoryTranscriptStore()
-        service = MeetingService(FakeTranscriber(), store, FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore())  # type: ignore[arg-type]
-        session = Session()
+        service = MeetingService(FakeTranscriber(), store, FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore(), FakeTextToSpeech())  # type: ignore[arg-type]
+        session = Session(output=FakeOutput())
         session.speech_segmenter.vad = ScriptedVad(end_after=seconds * 16000)  # type: ignore[assignment]
         await feed(service, session, speech, lambda pos: ["Anna"] if pos < 12 * 16000 else ["Ben"])
         return store.list(session.id)
@@ -178,8 +178,8 @@ class SlowTranscriber(FakeTranscriber):
 
 async def run_meeting(pcm, transcriber, agent, speakers_at=lambda position: []):
     store, conversation = InMemoryTranscriptStore(), InMemoryConversationStore()
-    service = MeetingService(transcriber, store, FakeTurnDetector(1.0), agent, conversation)  # type: ignore[arg-type]
-    session = Session()
+    service = MeetingService(transcriber, store, FakeTurnDetector(1.0), agent, conversation, FakeTextToSpeech())  # type: ignore[arg-type]
+    session = Session(output=FakeOutput())
     await feed(service, session, SILENCE + pcm + SILENCE, speakers_at)
     return store.list(session.id), conversation.read_session(session.id) or []
 
@@ -210,3 +210,27 @@ def test_agent_answer_is_stored_after_the_turn(hello_pcm):
 def test_silent_agent_stores_no_answer(hello_pcm):
     _, messages = asyncio.run(run_meeting(hello_pcm, FakeTranscriber(), FakeMeetingAgent()))
     assert messages and all(m.role == "user" for m in messages)
+
+
+def test_answer_is_spoken_to_the_session(hello_pcm):
+    async def run():
+        tts, output = FakeTextToSpeech(), FakeOutput()
+        agent = FakeMeetingAgent(answer="We ship on Friday.")
+        service = MeetingService(FakeTranscriber(), InMemoryTranscriptStore(), FakeTurnDetector(1.0), agent, InMemoryConversationStore(), tts)  # type: ignore[arg-type]
+        await feed(service, Session(output=output), SILENCE + hello_pcm + SILENCE)
+        return tts, output, agent
+
+    tts, output, agent = asyncio.run(run())
+    assert agent.calls
+    assert tts.calls == ["We ship on Friday."] * len(agent.calls)
+    assert output.sent == [bytes(2 * len("We ship on Friday."))] * len(agent.calls)
+
+
+def test_silent_agent_sends_no_audio(hello_pcm):
+    async def run():
+        output = FakeOutput()
+        service = MeetingService(FakeTranscriber(), InMemoryTranscriptStore(), FakeTurnDetector(1.0), FakeMeetingAgent(), InMemoryConversationStore(), FakeTextToSpeech())  # type: ignore[arg-type]
+        await feed(service, Session(output=output), SILENCE + hello_pcm + SILENCE)
+        return output
+
+    assert asyncio.run(run()).sent == []

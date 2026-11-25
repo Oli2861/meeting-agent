@@ -6,7 +6,7 @@ from huggingface_hub import try_to_load_from_cache
 
 from adapters.InMemoryConversationStory import InMemoryConversationStore
 from adapters.Store import InMemoryTranscriptStore
-from conftest import FakeMeetingAgent, FakeTurnDetector
+from conftest import FakeMeetingAgent, FakeOutput, FakeTextToSpeech, FakeTurnDetector
 from domain.Session import Session
 from service.MeetingService import MeetingService
 from service.Transcriber import WhisperTranscriber
@@ -35,8 +35,8 @@ def test_whisper_transcribes_hello_wav(whisper, hello_pcm):
 def test_pipeline_stores_whisper_transcript(whisper, hello_pcm):
     async def run():
         store = InMemoryTranscriptStore()
-        service = MeetingService(whisper, store, FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore())
-        session = Session()
+        service = MeetingService(whisper, store, FakeTurnDetector(), FakeMeetingAgent(), InMemoryConversationStore(), FakeTextToSpeech())
+        session = Session(output=FakeOutput())
         audio = SILENCE + hello_pcm + SILENCE
         for i in range(0, len(audio), 3200):
             await service.handle_pcm(audio[i : i + 3200], session, [])

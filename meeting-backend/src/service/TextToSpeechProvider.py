@@ -1,0 +1,6 @@
+from typing import Protocol
+
+
+class TextToSpeechProvider(Protocol):
+    async def synthesize(self, msg: str) -> bytes: ...
+    def close(self) -> None: ...

@@ -50,8 +50,8 @@ class ConnectionManager:
                 )
                 return
             produced = await self.service.handle_pcm(pcm, connection.session, speakers)
-            if produced:
-                await connection.ws.send_bytes(produced)
+            # if produced:
+            #     await connection.ws.send_bytes(produced)
         except Exception as err:
             logging.error("ConnectionManager.handle_binary: %s", err)
 

@@ -46,6 +46,30 @@ class FakeMeetingAgent:
         return self.answer
 
 
+class FakeTextToSpeech:
+    """Two bytes of silence per character, so tests can tell answers apart by length."""
+
+    def __init__(self) -> None:
+        self.calls: list[str] = []
+
+    async def synthesize(self, msg: str) -> bytes:
+        self.calls.append(msg)
+        return bytes(2 * len(msg))
+
+    def close(self) -> None:
+        pass
+
+
+class FakeOutput:
+    """Collects the audio the service sends back to the client."""
+
+    def __init__(self) -> None:
+        self.sent: list[bytes] = []
+
+    async def send_audio(self, pcm: bytes) -> None:
+        self.sent.append(pcm)
+
+
 @pytest.fixture
 def hello_pcm() -> bytes:
     with wave.open(str(HELLO_WAV), "rb") as w:
