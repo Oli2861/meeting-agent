@@ -9,3 +9,6 @@ class TranscriptSegment(BaseModel):
     end: int
     text: str
     speaker: str
+
+    def __str__(self) -> str:
+        return f"Speaker: {self.speaker} Text: {self.text}"

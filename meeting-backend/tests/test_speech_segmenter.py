@@ -28,3 +28,33 @@ def test_segment_carries_the_voted_speaker():
 
     segment = segmenter._cut(0, 4800)
     assert segment is not None and segment.speaker == "Anna"
+
+
+class OpenSpeechVad:
+    """VAD stub: speech is running, no events yet."""
+
+    def __init__(self, speaking: bool) -> None:
+        self.speaking = speaking
+
+    def feed(self, pcm: bytes) -> list:
+        return []
+
+
+def test_close_at_cuts_the_open_segment_and_continues_after_it():
+    segmenter = SpeechSegmenter()
+    segmenter.vad = OpenSpeechVad(speaking=True)  # type: ignore[assignment]
+    segmenter.segment(bytes(2 * 16000 * 2), ["Anna"])
+
+    segment = segmenter.close_at(16000)
+    assert segment is not None
+    assert (segment.start, segment.end, segment.speaker) == (0, 16000, "Anna")
+    assert segmenter.speech_start == 16000
+    assert segmenter.close_at(16000) is None  # nothing open before 16000 any more
+
+
+def test_close_at_without_open_speech_cuts_nothing():
+    segmenter = SpeechSegmenter()
+    segmenter.vad = OpenSpeechVad(speaking=False)  # type: ignore[assignment]
+    segmenter.segment(bytes(2 * 16000 * 2), [])
+
+    assert segmenter.close_at(16000) is None

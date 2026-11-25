@@ -5,12 +5,16 @@ description = "Add your description here"
 readme = "README.md"
 requires-python = ">=3.13"
 dependencies = [
+    "dspy>=3.5.0",
     "fastapi[standard]>=0.162.0",
     "faster-whisper>=1.2.1",
+    "huggingface-hub>=2.4.0",
     "numpy>=2.5.5",
+    "onnxruntime>=1.32.0",
     "pydantic>=2.14.3",
     "silero-vad>=6.2.3",
     "torch>=2.15.0",
+    "transformers>=5.24.0",
     "uuid6>=2025.0.1",
 ]
 

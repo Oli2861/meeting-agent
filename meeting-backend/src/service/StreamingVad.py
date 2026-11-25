@@ -1,11 +1,11 @@
 from typing import List, Literal
 
-from pydantic import BaseModel
-from service.audio_utilities import SAMPLE_RATE
 import numpy as np
 import torch
-
+from pydantic import BaseModel
 from silero_vad import VADIterator, load_silero_vad
+
+from service.audio_utilities import SAMPLE_RATE
 
 d = {16000: 512}  # Silero requires 512 samples at 16 kHz
 WINDOW = d[SAMPLE_RATE]
@@ -18,12 +18,12 @@ class VadEvent(BaseModel):
 
 
 class StreamingVad:
-    def __init__(self) -> None:
+    def __init__(self, min_silence_ms: int = 500) -> None:
         self.iterator = VADIterator(
             load_silero_vad(),
             sampling_rate=SAMPLE_RATE,
             threshold=0.5,
-            min_silence_duration_ms=500,
+            min_silence_duration_ms=min_silence_ms,
             speech_pad_ms=30,
         )
         self.pending = np.empty(0, dtype=np.int16)  # array of 16 bit signed ints
