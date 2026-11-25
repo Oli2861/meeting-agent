@@ -84,6 +84,16 @@ class SpeechSegmenter:
             segments.append(segment)
         return segments
 
+    def close_at(self, end: int) -> Optional[SpeechSegment]:
+        """
+        Cut the remaining speech segment at end, dont wait for VAD's silence confirmation.
+        """
+        if not self.vad.speaking or end <= self.speech_start:
+            return None
+        segment = self._cut(self.speech_start, end)
+        self.speech_start = end
+        return segment
+
     def _handle_long_frames(self) -> Optional[SpeechSegment]:
         """
         Cut speech after 30s -> doesnt outgrow audio buffer
