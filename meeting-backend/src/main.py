@@ -9,11 +9,13 @@ from starlette.routing import BaseRoute
 from adapters.ConnectionManager import ConnectionManager
 from adapters.DspyMeetingAgent import DspyMeetingAgent
 from adapters.InMemoryConversationStory import InMemoryConversationStore
+from adapters.PiperTextToSpeech import PiperTextToSpeech
 from adapters.router import meeting_router
 from adapters.SmartTurnDetector import SmartTurnDetector
 from adapters.Store import InMemoryTranscriptStore
 from service.Agent import MeetingAgent
 from service.MeetingService import MeetingService
+from service.TextToSpeechProvider import TextToSpeechProvider
 from service.Transcriber import Transcriber, WhisperTranscriber
 from service.TurnDetector import TurnDetector
 
@@ -25,12 +27,14 @@ def create_app(
     make_transcriber: Callable[[], Transcriber] = WhisperTranscriber,
     make_turn_detector: Callable[[], TurnDetector] = SmartTurnDetector,
     make_meeting_agent: Callable[[], MeetingAgent] = DspyMeetingAgent,
+    make_tts: Callable[[], TextToSpeechProvider] = PiperTextToSpeech,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):
         transcriber = make_transcriber()
         turn_detector = make_turn_detector()
         agent = make_meeting_agent()
+        tts = make_tts()
         app.state.manager = ConnectionManager(
             MeetingService(
                 transcriber,
@@ -38,10 +42,12 @@ def create_app(
                 turn_detector,
                 agent,
                 InMemoryConversationStore(),
+                tts,
             )
         )
         yield
         transcriber.close()
+        tts.close()
 
     return configure_fastapi(FastAPI(lifespan=lifespan), [])
 

@@ -11,6 +11,7 @@ from domain.TranscriptionSegment import TranscriptSegment
 from domain.TurnEvents import TurnCheck, TurnEnded
 from service.Agent import MeetingAgent
 from service.ConversationStore import ConversationStore
+from service.TextToSpeechProvider import TextToSpeechProvider
 from service.Transcriber import Transcriber
 from service.TranscriptionStore import TranscriptionStore
 from service.TurnDetector import TurnDetector
@@ -26,6 +27,7 @@ class MeetingService:
         turn_detector: TurnDetector,
         meeting_agent: MeetingAgent,
         conversation_store: ConversationStore,
+        tts: TextToSpeechProvider,
     ) -> None:
         self.transcriber = transcriber
         self.store = store
@@ -34,13 +36,14 @@ class MeetingService:
         self.meeting_agent = meeting_agent
         self.conversation_store = conversation_store
         self.transcriptions: Dict[UUID, Set[asyncio.Task]] = {}  # running, per session
+        self.tts = tts
 
     async def handle_event(self, event: Event) -> Optional[Event]:
         return event
 
     async def handle_pcm(
         self, pcm: bytes, session: Session, speakers: List[str]
-    ) -> Optional[bytes]:
+    ) -> None:
         """
         Handle pcm frame sent by client
         """
@@ -110,6 +113,9 @@ class MeetingService:
                 text=answer, session_id=session.id, role="assistant", speaker=None
             )
             self.conversation_store.add(message)
+
+            pcm = await self.tts.synthesize(answer)
+            await session.output.send_audio(pcm)
 
     def _on_turn_ended(self, event: TurnEnded, session: Session):
         logging.info("MeetingService: Turn end detected")
