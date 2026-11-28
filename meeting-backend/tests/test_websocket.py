@@ -3,9 +3,13 @@ import json
 import pytest
 from fastapi.testclient import TestClient
 
-from conftest import FakeMeetingAgent, FakeTextToSpeech, FakeTranscriber, FakeTurnDetector
+from conftest import (
+    FakeMeetingAgent,
+    FakeTextToSpeech,
+    FakeTranscriber,
+    FakeTurnDetector,
+)
 from main import create_app
-
 
 EVENT_ID = "01a1f3b0-e4b9-7516-8815-caf18dec4864"
 

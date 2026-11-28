@@ -1,4 +1,4 @@
-from service.SpeechSegmenter import SpeechSegmenter
+from service.SpeechSegmenter import MIN_SEGMENT_SAMPLES, SpeechSegmenter
 
 
 def test_short_or_negative_segments_are_not_cut():
@@ -6,7 +6,7 @@ def test_short_or_negative_segments_are_not_cut():
     segmenter.audio.append(bytes(2 * 16000 * 2))  # 2 s of audio
 
     assert segmenter._cut(16000, 16000 - 480) is None  # end before start: cap fired during silence wait
-    assert segmenter._cut(16000, 16000 + 1600) is None  # 0.1 s
+    assert segmenter._cut(16000, 16000 + MIN_SEGMENT_SAMPLES - 1) is None  # just too short
     segment = segmenter._cut(16000, 16000 + 8000)  # 0.5 s, long enough
     assert segment is not None
     assert (segment.start, segment.end, len(segment.pcm)) == (16000, 24000, 8000)

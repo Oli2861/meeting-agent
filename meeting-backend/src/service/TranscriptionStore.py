@@ -1,6 +1,6 @@
-from typing import Protocol, List
-
+from typing import List, Protocol
 from uuid import UUID
+
 from domain.TranscriptionSegment import TranscriptSegment
 
 

@@ -1,4 +1,4 @@
-from typing import Counter, Optional, List
+from typing import Counter, List, Optional
 
 from domain.SpeakerSegment import SpeakerSegment
 

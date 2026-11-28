@@ -13,10 +13,11 @@ from adapters.PiperTextToSpeech import PiperTextToSpeech
 from adapters.router import meeting_router
 from adapters.SmartTurnDetector import SmartTurnDetector
 from adapters.Store import InMemoryTranscriptStore
+from adapters.WhisperTranscriber import WhisperTranscriber
 from service.Agent import MeetingAgent
 from service.MeetingService import MeetingService
 from service.TextToSpeechProvider import TextToSpeechProvider
-from service.Transcriber import Transcriber, WhisperTranscriber
+from service.Transcriber import Transcriber
 from service.TurnDetector import TurnDetector
 
 logging.getLogger(__name__)

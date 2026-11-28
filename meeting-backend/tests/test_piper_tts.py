@@ -5,9 +5,14 @@ import numpy as np
 import pytest
 from huggingface_hub import try_to_load_from_cache
 
-from adapters.PiperTextToSpeech import VOICE, VOICES_REPO, PiperTextToSpeech, to_sample_rate
+from adapters.PiperTextToSpeech import (
+    VOICE_DE,
+    VOICES_REPO,
+    PiperTextToSpeech,
+    to_sample_rate,
+)
 
-MODEL = try_to_load_from_cache(VOICES_REPO, f"{VOICE}.onnx")
+MODEL = try_to_load_from_cache(VOICES_REPO, f"{VOICE_DE}.onnx")
 
 
 @dataclass
@@ -48,6 +53,6 @@ def test_16_khz_audio_is_not_resampled():
 
 @pytest.mark.skipif(MODEL is None, reason="Piper voice not in the Hugging Face cache")
 def test_real_voice_speaks_about_a_second_per_short_sentence():
-    pcm = asyncio.run(PiperTextToSpeech(str(MODEL)).synthesize("We ship on Friday."))
+    pcm = asyncio.run(PiperTextToSpeech(str(MODEL)).synthesize("Wir liefern am Freitag."))
     seconds = len(pcm) / 2 / 16000
     assert 0.5 < seconds < 3

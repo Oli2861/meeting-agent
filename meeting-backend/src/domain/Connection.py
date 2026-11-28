@@ -1,4 +1,5 @@
 from dataclasses import dataclass, field
+
 from fastapi import WebSocket
 
 from adapters.WebSocketOutput import WebSocketOutput
