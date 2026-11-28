@@ -49,7 +49,9 @@ class DspyMeetingAgent(MeetingAgent):
         self.decision_agent = dspy.Predict(SpeakDecision)
         self.answer_agent = dspy.Predict(Answer)
         self.response_agent = dspy.Predict(Response)
-        self.lm = dspy.LM(self.model, api_key=os.environ["OPENAI_API_KEY"])
+        self.lm = dspy.LM(
+            self.model, api_key=os.environ["OPENAI_API_KEY"], reasoning_effort="minimal"
+        )
         self.prob_threshold: float = 0.6
 
     async def should_speak(self, messages: List[Message]) -> bool:

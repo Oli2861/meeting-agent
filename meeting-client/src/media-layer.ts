@@ -178,13 +178,20 @@ export function mediaLayer() {
 
             try {
                 const { tapNode: n } = await ensureAudio()
-                const srcNode = ctx.createMediaStreamSource(new MediaStream([track]))
+                const stream = new MediaStream([track])
+                // Chromium gives Web Audio only silence for a remote WebRTC track that no media element plays
+                const sink = new Audio()
+                sink.muted = true
+                sink.srcObject = stream
+                sink.play().catch((e) => console.log("page: sink play failed", e instanceof Error ? e.message : e))
+                const srcNode = ctx.createMediaStreamSource(stream)
                 srcNode.connect(n)
                 console.log("page: source connected", track.id)
 
                 track.addEventListener("ended", () => {
                     console.log("page: track ended", track.id)
                     srcNode.disconnect()
+                    sink.srcObject = null
                 })
                 track.addEventListener("mute", () => console.log("page: track muted", track.id))
                 track.addEventListener("unmute", () => console.log("page: track unmuted", track.id))
