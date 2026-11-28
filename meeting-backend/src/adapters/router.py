@@ -1,10 +1,11 @@
 import json
 import logging
+
 from fastapi import APIRouter, WebSocket
 from starlette.types import Message
+
 from adapters.ConnectionManager import ConnectionManager
 from domain.Connection import Connection
-
 
 meeting_router = APIRouter(prefix="/agent", tags=["agent"])
 

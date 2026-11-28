@@ -6,10 +6,10 @@ from huggingface_hub import try_to_load_from_cache
 
 from adapters.InMemoryConversationStory import InMemoryConversationStore
 from adapters.Store import InMemoryTranscriptStore
+from adapters.WhisperTranscriber import WhisperTranscriber
 from conftest import FakeMeetingAgent, FakeOutput, FakeTextToSpeech, FakeTurnDetector
 from domain.Session import Session
 from service.MeetingService import MeetingService
-from service.Transcriber import WhisperTranscriber
 
 pytestmark = pytest.mark.skipif(
     not isinstance(try_to_load_from_cache("Systran/faster-whisper-small", "model.bin"), str),

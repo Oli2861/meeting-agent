@@ -1,7 +1,9 @@
-import logging
 import json
+import logging
 from typing import Any, Dict, List, Tuple
+
 from pydantic import ValidationError
+
 from domain.Connection import Connection
 from domain.Event import event_adapter
 from service.MeetingService import MeetingService

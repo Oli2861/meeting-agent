@@ -3,7 +3,13 @@ import logging
 
 from adapters.InMemoryConversationStory import InMemoryConversationStore
 from adapters.Store import InMemoryTranscriptStore
-from conftest import FakeMeetingAgent, FakeOutput, FakeTextToSpeech, FakeTranscriber, FakeTurnDetector
+from conftest import (
+    FakeMeetingAgent,
+    FakeOutput,
+    FakeTextToSpeech,
+    FakeTranscriber,
+    FakeTurnDetector,
+)
 from domain.Session import Session
 from service.AudioBuffer import AudioBuffer
 from service.MeetingService import MeetingService

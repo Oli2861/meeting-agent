@@ -11,7 +11,8 @@ from scipy.signal import resample_poly
 from service.audio_utilities import SAMPLE_RATE
 
 VOICES_REPO = "rhasspy/piper-voices"
-VOICE = "en/en_US/lessac/medium/en_US-lessac-medium"
+VOICE_EN = "en/en_US/lessac/medium/en_US-lessac-medium"
+VOICE_DE = "de/de_DE/thorsten/medium/de_DE-thorsten-medium"
 # https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/API_PYTHON.md
 
 
@@ -22,8 +23,8 @@ class PiperTextToSpeech:
         """
         self.executor = ThreadPoolExecutor(max_workers=1)
         if model_path is None:
-            hf_hub_download(VOICES_REPO, f"{VOICE}.onnx.json")
-            model_path = hf_hub_download(VOICES_REPO, f"{VOICE}.onnx")
+            hf_hub_download(VOICES_REPO, f"{VOICE_DE}.onnx.json")
+            model_path = hf_hub_download(VOICES_REPO, f"{VOICE_DE}.onnx")
         self.voice = PiperVoice.load(model_path)
 
     def _synthesize(self, text: str) -> bytes:

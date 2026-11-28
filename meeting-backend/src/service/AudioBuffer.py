@@ -1,5 +1,6 @@
-from service.audio_utilities import SAMPLE_RATE
 import numpy as np
+
+from service.audio_utilities import SAMPLE_RATE
 
 
 class AudioBuffer:
