@@ -1,0 +1,1424 @@
+[
+  {
+    "id": "addressed-sun",
+    "category": "addressed",
+    "should_speak": true,
+    "reason": "The bot is asked a question by name.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Stern"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Oliver Schmid",
+        "text": "Hallo."
+      },
+      {
+        "role": "user",
+        "speaker": "Oliver Schmid",
+        "text": "Meeting Bot, kannst du mir was über die Sonne erzählen?"
+      }
+    ]
+  },
+  {
+    "id": "addressed-summary",
+    "category": "addressed",
+    "should_speak": true,
+    "reason": "The bot is asked by name to summarise the decisions.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Doku",
+        "Dokumentation"
+      ],
+      [
+        "Clara"
+      ],
+      [
+        "Mittwoch"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Okay, lass uns den Release-Plan für nächste Woche durchgehen."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Die API-Änderungen sind fertig, aber die Doku fehlt noch."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Dann schreibt Clara die Doku bis Mittwoch."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Passt."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Meeting Bot, fass bitte kurz zusammen, was wir entschieden haben."
+      }
+    ]
+  },
+  {
+    "id": "addressed-release-date",
+    "category": "addressed",
+    "should_speak": true,
+    "reason": "The bot is asked by name for a date that was said earlier.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Donnerstag"
+      ],
+      [
+        "zwölf",
+        "12"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Der Release ist am Donnerstag, den zwölften."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Gut. Und das Kundenmeeting danach am Montag."
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Meeting Bot, wann war nochmal der Release?"
+      }
+    ]
+  },
+  {
+    "id": "addressed-unknown-speaker",
+    "category": "addressed",
+    "should_speak": true,
+    "reason": "The bot is asked by name; the speaker label is missing.",
+    "language": "de",
+    "must_mention": [
+      [
+        "366"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Unknown",
+        "text": "Meeting Bot, wie viele Tage hat ein Schaltjahr?"
+      }
+    ]
+  },
+  {
+    "id": "addressed-english",
+    "category": "addressed",
+    "should_speak": true,
+    "reason": "The bot is asked in English and should answer in English.",
+    "language": "en",
+    "must_mention": [
+      [
+        "Canberra"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Let's start, we have a guest from the London office today."
+      },
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Hi everyone. Meeting Bot, what's the capital of Australia?"
+      }
+    ]
+  },
+  {
+    "id": "addressed-english-in-german-meeting",
+    "category": "addressed",
+    "should_speak": true,
+    "reason": "The bot is addressed in English inside a German meeting; it answers in the language it was asked in.",
+    "language": "en",
+    "must_mention": [
+      [
+        "Ben"
+      ],
+      [
+        "numbers",
+        "figures",
+        "budget"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Wir müssen noch die Budgetfrage klären."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Die Zahlen schicke ich nachher rum."
+      },
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Sorry, my German is not great. Meeting Bot, what did they just agree on?"
+      }
+    ]
+  },
+  {
+    "id": "addressed-hey-bot",
+    "category": "addressed",
+    "should_speak": true,
+    "reason": "The bot is addressed with 'Hey Bot'.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Wir brauchen einen Namen für das neue Projekt."
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Hey Bot, schlag uns mal drei Namen für ein Projekt zur Kundenzufriedenheit vor."
+      }
+    ]
+  },
+  {
+    "id": "addressed-translation",
+    "category": "addressed",
+    "should_speak": true,
+    "reason": "The bot is asked by name to translate.",
+    "language": "de",
+    "must_mention": [
+      [
+        "acceptance test"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Meeting Bot, was heißt Abnahmetest auf Englisch?"
+      }
+    ]
+  },
+  {
+    "id": "addressed-calculation",
+    "category": "addressed",
+    "should_speak": true,
+    "reason": "The bot is asked by name to calculate with numbers from the meeting.",
+    "language": "de",
+    "must_mention": [
+      [
+        "480"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Wir haben drei Entwickler à vierzig Stunden die Woche."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Das Projekt läuft vier Wochen."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Meeting Bot, wie viele Stunden sind das insgesamt?"
+      }
+    ]
+  },
+  {
+    "id": "addressed-who-said",
+    "category": "addressed",
+    "should_speak": true,
+    "reason": "The bot is asked by name who took on a task.",
+    "language": "de",
+    "must_mention": [
+      [
+        "David"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Wer kümmert sich um die Testumgebung?"
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Mach ich."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Und ich bereite die Demo vor."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Meeting Bot, wer macht nochmal die Testumgebung?"
+      }
+    ]
+  },
+  {
+    "id": "misheard-bott",
+    "category": "addressed_misheard",
+    "should_speak": true,
+    "reason": "Whisper wrote the bot's name wrong, but the bot is clearly addressed.",
+    "language": "de",
+    "must_mention": [
+      [
+        "9"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Meeting Bott, wie spät ist es in New York, wenn es bei uns 15 Uhr ist?"
+      }
+    ]
+  },
+  {
+    "id": "misheard-mieting",
+    "category": "addressed_misheard",
+    "should_speak": true,
+    "reason": "Whisper wrote 'Mieting Bot'; the bot is addressed.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Freitag"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Die Retro machen wir am Freitag."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Mieting Bot, wann machen wir die Retro?"
+      }
+    ]
+  },
+  {
+    "id": "misheard-mitbot",
+    "category": "addressed_misheard",
+    "should_speak": true,
+    "reason": "Whisper wrote 'Mit Bot'; the question is clearly to the bot.",
+    "language": "de",
+    "must_mention": [
+      [
+        "42"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Mit Bot, kannst du uns sagen, wie viele Kilometer ein Marathon hat?"
+      }
+    ]
+  },
+  {
+    "id": "follow-up-detail",
+    "category": "follow_up",
+    "should_speak": true,
+    "reason": "A follow-up question right after the bot's answer is directed at the bot.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Meeting Bot, wann ist der Release?"
+      },
+      {
+        "role": "assistant",
+        "text": "Der Release ist am Donnerstag, den zwölften."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Und um welche Uhrzeit?"
+      }
+    ]
+  },
+  {
+    "id": "follow-up-more",
+    "category": "follow_up",
+    "should_speak": true,
+    "reason": "The person asks the bot to go on with its explanation.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Milliarden"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Oliver Schmid",
+        "text": "Meeting Bot, kannst du mir was über die Sonne erzählen?"
+      },
+      {
+        "role": "assistant",
+        "text": "Die Sonne ist ein Stern im Zentrum unseres Sonnensystems."
+      },
+      {
+        "role": "user",
+        "speaker": "Oliver Schmid",
+        "text": "Erzähl mehr. Wie alt ist sie?"
+      }
+    ]
+  },
+  {
+    "id": "follow-up-correction-request",
+    "category": "follow_up",
+    "should_speak": true,
+    "reason": "The person tells the bot its answer was wrong; the bot should react.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Clara"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Meeting Bot, wer macht die Doku?"
+      },
+      {
+        "role": "assistant",
+        "text": "David schreibt die Doku."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Nein, das war doch Clara, oder?"
+      }
+    ]
+  },
+  {
+    "id": "follow-up-english",
+    "category": "follow_up",
+    "should_speak": true,
+    "reason": "An English follow-up to the bot's answer.",
+    "language": "en",
+    "must_mention": [
+      [
+        "Sydney"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Meeting Bot, what's the capital of Australia?"
+      },
+      {
+        "role": "assistant",
+        "text": "The capital of Australia is Canberra."
+      },
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "And the largest city?"
+      }
+    ]
+  },
+  {
+    "id": "open-question-from-meeting",
+    "category": "open_question",
+    "should_speak": true,
+    "reason": "A question to the group nobody answers; the answer was said earlier in the meeting.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Donnerstag"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Der Release ist am Donnerstag, den zwölften."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Ich hab die Tickets für das Kundenmeeting gebucht."
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Weiß jemand nochmal, wann genau der Release ist?"
+      }
+    ]
+  },
+  {
+    "id": "open-question-general",
+    "category": "open_question",
+    "should_speak": true,
+    "reason": "A general-knowledge question to the group nobody answers.",
+    "language": "de",
+    "must_mention": [
+      [
+        "acht",
+        "8",
+        "sieben",
+        "7"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Wir müssen die Zeitzone für den Call mit Tokio klären."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Weiß jemand, wie viele Stunden Tokio uns voraus ist?"
+      }
+    ]
+  },
+  {
+    "id": "open-question-english",
+    "category": "open_question",
+    "should_speak": true,
+    "reason": "An English question to the group nobody answers; the meeting has the answer.",
+    "language": "en",
+    "must_mention": [
+      [
+        "fifty thousand",
+        "50,000",
+        "50.000",
+        "50 000",
+        "50k"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "The budget for the campaign is fifty thousand euros."
+      },
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Okay. Next point is the agency."
+      },
+      {
+        "role": "user",
+        "speaker": "Sarah",
+        "text": "Sorry, does anyone remember the budget number?"
+      }
+    ]
+  },
+  {
+    "id": "open-question-who",
+    "category": "open_question",
+    "should_speak": true,
+    "reason": "The group asks who owns a task; it was assigned earlier and nobody answers.",
+    "language": "de",
+    "must_mention": [
+      [
+        "David"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "David, du übernimmst das Monitoring, ja?"
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Ja."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Dann noch zum Design."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Moment, wer hatte jetzt das Monitoring?"
+      }
+    ]
+  },
+  {
+    "id": "correction-date",
+    "category": "correction",
+    "should_speak": true,
+    "reason": "A date is stated that contradicts the date agreed earlier.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Donnerstag"
+      ],
+      [
+        "zwölf",
+        "12"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Der Release ist am Donnerstag, den zwölften."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Gut, dann informiere ich den Kunden."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Also, ich schreib ihm: Release am Freitag, den dreizehnten."
+      }
+    ]
+  },
+  {
+    "id": "correction-number",
+    "category": "correction",
+    "should_speak": true,
+    "reason": "A budget figure is quoted wrongly compared to earlier.",
+    "language": "de",
+    "must_mention": [
+      [
+        "80.000",
+        "80 000",
+        "achtzigtausend",
+        "80000"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Das Budget für Q3 liegt bei 80.000 Euro."
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Okay, notiert."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Bei 60.000 Euro Budget schaffen wir die zwei Messen locker."
+      }
+    ]
+  },
+  {
+    "id": "correction-owner",
+    "category": "correction",
+    "should_speak": true,
+    "reason": "A task is attributed to the wrong person compared to earlier.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Clara"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Clara schreibt die Doku bis Mittwoch."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Passt."
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Gut, dann schreibt Ben die Doku bis Mittwoch und ich lese gegen."
+      }
+    ]
+  },
+  {
+    "id": "correction-english",
+    "category": "correction",
+    "should_speak": true,
+    "reason": "An English statement contradicts the deadline agreed earlier.",
+    "language": "en",
+    "must_mention": [
+      [
+        "5th",
+        "fifth"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Sarah",
+        "text": "We agreed the report is due on the 5th."
+      },
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Right."
+      },
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "So, the report is due on the 15th, I'll tell the client."
+      }
+    ]
+  },
+  {
+    "id": "recap-where-were-we",
+    "category": "recap_request",
+    "should_speak": true,
+    "reason": "The group lost the thread and asks where it was; the bot gives an overview.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Release",
+        "Donnerstag"
+      ],
+      [
+        "Doku",
+        "Clara"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Punkt eins: Release am Donnerstag."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Punkt zwei: Clara schreibt die Doku."
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Sorry, ich war kurz raus. Wo waren wir stehen geblieben?"
+      }
+    ]
+  },
+  {
+    "id": "recap-late-joiner",
+    "category": "recap_request",
+    "should_speak": true,
+    "reason": "A late joiner asks what they missed and nobody answers.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Montag"
+      ],
+      [
+        "Clara"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Wir verschieben das Kundenmeeting auf Montag."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Und die Demo macht Clara."
+      },
+      {
+        "role": "user",
+        "speaker": "Unknown",
+        "text": "Hallo, sorry für die Verspätung, was hab ich verpasst?"
+      }
+    ]
+  },
+  {
+    "id": "wrap-up-todos",
+    "category": "wrap_up",
+    "should_speak": true,
+    "reason": "The meeting ends without anybody listing the to-dos; the bot lists them.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Ben"
+      ],
+      [
+        "Zahlen"
+      ],
+      [
+        "Clara"
+      ],
+      [
+        "Raum"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Ben, du schickst die Zahlen bis Freitag."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Mach ich."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Und Clara bucht den Raum für die Retro."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Okay."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Gut, dann sind wir durch für heute. Danke euch!"
+      }
+    ]
+  },
+  {
+    "id": "wrap-up-english",
+    "category": "wrap_up",
+    "should_speak": true,
+    "reason": "An English meeting ends without a list of action items; the bot lists them.",
+    "language": "en",
+    "must_mention": [
+      [
+        "Tom"
+      ],
+      [
+        "slides"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Sarah",
+        "text": "Tom, can you send the slides to the client?"
+      },
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Sure, by tomorrow."
+      },
+      {
+        "role": "user",
+        "speaker": "Sarah",
+        "text": "Great. That's all for today, thanks everyone."
+      }
+    ]
+  },
+  {
+    "id": "discussion-tests",
+    "category": "discussion",
+    "should_speak": false,
+    "reason": "People discuss among themselves; nobody needs the bot.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Hast du die Testergebnisse von gestern gesehen?"
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Ja, zwei Tests sind auf dem Linux-Runner gefallen, ich schaue mir das an."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Super, danke."
+      }
+    ]
+  },
+  {
+    "id": "discussion-design",
+    "category": "discussion",
+    "should_speak": false,
+    "reason": "An active design discussion; interrupting would disturb.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Ich würde den Button nach oben rechts setzen."
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Hm, auf dem Handy ist das schwer zu erreichen."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Stimmt, dann vielleicht unten als feste Leiste?"
+      }
+    ]
+  },
+  {
+    "id": "discussion-english",
+    "category": "discussion",
+    "should_speak": false,
+    "reason": "An English discussion among people.",
+    "language": "en",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "I think we should push the launch by a week."
+      },
+      {
+        "role": "user",
+        "speaker": "Sarah",
+        "text": "That's fine with me, as long as marketing knows."
+      },
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "I'll ping them after the call."
+      }
+    ]
+  },
+  {
+    "id": "discussion-after-bot-answer",
+    "category": "discussion",
+    "should_speak": false,
+    "reason": "After the bot's answer the people go on among themselves.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Meeting Bot, wann ist der Release?"
+      },
+      {
+        "role": "assistant",
+        "text": "Der Release ist am Donnerstag, den zwölften."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Okay, Ben, schaffst du das mit der Migration bis dahin?"
+      }
+    ]
+  },
+  {
+    "id": "discussion-opinion",
+    "category": "discussion",
+    "should_speak": false,
+    "reason": "People share opinions; no question to the bot or the group.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Ich finde, die neue Version fühlt sich viel schneller an."
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Ja, vor allem die Suche."
+      }
+    ]
+  },
+  {
+    "id": "question-to-person",
+    "category": "question_to_person",
+    "should_speak": false,
+    "reason": "The question is for a specific person, not for the bot.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Wir müssen noch die Migration besprechen."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Ben, wie weit bist du mit der Migration?"
+      }
+    ]
+  },
+  {
+    "id": "question-to-person-english",
+    "category": "question_to_person",
+    "should_speak": false,
+    "reason": "An English question to a specific person.",
+    "language": "en",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Sarah",
+        "text": "Tom, did you get feedback from the client yet?"
+      }
+    ]
+  },
+  {
+    "id": "question-to-person-unknown-to-bot",
+    "category": "question_to_person",
+    "should_speak": false,
+    "reason": "A question about someone's own work only that person can answer.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Clara, wie lange brauchst du noch für die Demo?"
+      }
+    ]
+  },
+  {
+    "id": "answered-by-person",
+    "category": "answered_by_person",
+    "should_speak": false,
+    "reason": "A question to the group was already answered by a person.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Weiß jemand, wann der Release ist?"
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Donnerstag, den zwölften."
+      }
+    ]
+  },
+  {
+    "id": "answered-by-person-english",
+    "category": "answered_by_person",
+    "should_speak": false,
+    "reason": "An English question to the group was already answered by a person.",
+    "language": "en",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Sarah",
+        "text": "Does anyone know the budget?"
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Fifty thousand."
+      }
+    ]
+  },
+  {
+    "id": "open-question-unknowable",
+    "category": "open_question_unknowable",
+    "should_speak": false,
+    "reason": "A question to the group that neither the meeting nor general knowledge answers.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Weiß jemand, wie das WLAN-Passwort im zweiten Stock ist?"
+      }
+    ]
+  },
+  {
+    "id": "open-question-private",
+    "category": "open_question_unknowable",
+    "should_speak": false,
+    "reason": "A question about people's personal plans; only they can answer.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Wer von euch ist nächste Woche im Urlaub?"
+      }
+    ]
+  },
+  {
+    "id": "name-mentioned",
+    "category": "name_mentioned",
+    "should_speak": false,
+    "reason": "The bot is talked about, not talked to.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Der Meeting Bot hat beim letzten Mal ganz gut zusammengefasst."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Ja, finde ich auch."
+      }
+    ]
+  },
+  {
+    "id": "name-mentioned-plan",
+    "category": "name_mentioned",
+    "should_speak": false,
+    "reason": "People plan to use the bot later; they do not ask it anything now.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Am Ende lassen wir den Meeting Bot noch die To-dos zusammenfassen."
+      }
+    ]
+  },
+  {
+    "id": "name-mentioned-english",
+    "category": "name_mentioned",
+    "should_speak": false,
+    "reason": "The bot is mentioned in English, not addressed.",
+    "language": "en",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "I really like that the meeting bot takes notes for us."
+      }
+    ]
+  },
+  {
+    "id": "fragment",
+    "category": "fragment",
+    "should_speak": false,
+    "reason": "The speaker paused mid-sentence; the turn is not finished.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Und dann haben wir noch die"
+      }
+    ]
+  },
+  {
+    "id": "fragment-thinking",
+    "category": "fragment",
+    "should_speak": false,
+    "reason": "A hesitation; the speaker is still thinking.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Also, ähm,"
+      }
+    ]
+  },
+  {
+    "id": "noise-subtitles",
+    "category": "noise",
+    "should_speak": false,
+    "reason": "A typical Whisper hallucination on silence, not speech.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Unknown",
+        "text": "Untertitel im Auftrag des ZDF, 2021"
+      }
+    ]
+  },
+  {
+    "id": "noise-thanks",
+    "category": "noise",
+    "should_speak": false,
+    "reason": "A typical Whisper hallucination on noise.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Unknown",
+        "text": "Vielen Dank fürs Zuschauen!"
+      }
+    ]
+  },
+  {
+    "id": "noise-single-word",
+    "category": "noise",
+    "should_speak": false,
+    "reason": "A single filler word.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Hm."
+      }
+    ]
+  },
+  {
+    "id": "small-talk-weekend",
+    "category": "small_talk",
+    "should_speak": false,
+    "reason": "Small talk before the meeting starts.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Wie war dein Wochenende?"
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Gut, wir waren wandern."
+      }
+    ]
+  },
+  {
+    "id": "small-talk-greeting",
+    "category": "small_talk",
+    "should_speak": false,
+    "reason": "People greet each other.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Hallo zusammen!"
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Hi Clara."
+      }
+    ]
+  },
+  {
+    "id": "small-talk-tech",
+    "category": "small_talk",
+    "should_speak": false,
+    "reason": "Talk about audio problems among people.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Hört ihr mich?"
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Ja, laut und deutlich."
+      }
+    ]
+  },
+  {
+    "id": "after-bot-thanks",
+    "category": "after_bot_thanks",
+    "should_speak": false,
+    "reason": "A thank-you to the bot needs no reply.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Meeting Bot, wann ist der Release?"
+      },
+      {
+        "role": "assistant",
+        "text": "Der Release ist am Donnerstag, den zwölften."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Danke."
+      }
+    ]
+  },
+  {
+    "id": "after-bot-ok",
+    "category": "after_bot_thanks",
+    "should_speak": false,
+    "reason": "An acknowledgement of the bot's answer needs no reply.",
+    "language": "en",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Meeting Bot, what's the capital of Australia?"
+      },
+      {
+        "role": "assistant",
+        "text": "The capital of Australia is Canberra."
+      },
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Ah, right, okay."
+      }
+    ]
+  },
+  {
+    "id": "asked-to-stay-silent",
+    "category": "asked_to_stay_silent",
+    "should_speak": false,
+    "reason": "The bot was asked to stay quiet.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Meeting Bot, bitte sei jetzt mal still, wir reden kurz intern."
+      }
+    ]
+  },
+  {
+    "id": "wrap-up-done-by-person",
+    "category": "wrap_up_done",
+    "should_speak": false,
+    "reason": "Somebody already listed the to-dos at the end.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Ben, du schickst die Zahlen bis Freitag."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Mach ich."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Also: Ben schickt die Zahlen bis Freitag, Clara bucht den Raum. Danke euch!"
+      }
+    ]
+  },
+  {
+    "id": "self-corrected",
+    "category": "self_corrected",
+    "should_speak": false,
+    "reason": "The speaker corrected the wrong fact themselves.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Der Release ist am Donnerstag, den zwölften."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Ich schreib dem Kunden: Release am Freitag – nein, Donnerstag, den zwölften."
+      }
+    ]
+  },
+  {
+    "id": "consistent-fact",
+    "category": "consistent_fact",
+    "should_speak": false,
+    "reason": "A fact is repeated correctly; there is nothing to correct.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Das Budget für Q3 liegt bei 80.000 Euro."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Mit 80.000 schaffen wir die zwei Messen."
+      }
+    ]
+  },
+  {
+    "id": "changed-decision",
+    "category": "changed_decision",
+    "should_speak": false,
+    "reason": "The group deliberately changes an earlier decision; that is not a mistake.",
+    "language": "de",
+    "must_mention": [],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Der Release ist am Donnerstag, den zwölften."
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Die Migration wird nicht rechtzeitig fertig."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Okay, dann verschieben wir den Release bewusst auf Freitag, den dreizehnten."
+      }
+    ]
+  }
+]

@@ -1,4 +1,5 @@
 import logging
+import os
 from contextlib import asynccontextmanager
 from typing import Callable, List
 
@@ -24,8 +25,17 @@ logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
 
+def make_whisper() -> Transcriber:
+    """WHISPER_DEVICE: mps on Apple Silicon (default), cpu in Docker / on Linux."""
+    device = os.environ.get("WHISPER_DEVICE", "mps")
+    return WhisperTranscriber(
+        device=device,  # type: ignore[arg-type]
+        compute_type="int8" if device == "cpu" else "float16",
+    )
+
+
 def create_app(
-    make_transcriber: Callable[[], Transcriber] = WhisperTranscriber,
+    make_transcriber: Callable[[], Transcriber] = make_whisper,
     make_turn_detector: Callable[[], TurnDetector] = SmartTurnDetector,
     make_meeting_agent: Callable[[], MeetingAgent] = DspyMeetingAgent,
     make_tts: Callable[[], TextToSpeechProvider] = PiperTextToSpeech,
