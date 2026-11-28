@@ -20,11 +20,14 @@ async def agent_websocket_endpoint(websocket: WebSocket):
     try:
         while True:
             msg: Message = await websocket.receive()
-            logging.info("Received: %s", msg)
             if msg["type"] == "websocket.disconnect":
                 break
             b = msg.get("bytes")
             t = msg.get("text")
+            if b is not None:
+                logging.debug("Received %d bytes", len(b))
+            else:
+                logging.info("Received: %s", msg)
             if b is not None:
                 await manager.handle_binary(connection, b)
             elif t is not None:

@@ -7,7 +7,7 @@ from service.AudioBuffer import AudioBuffer
 from service.SpeakerTimeline import SpeakerTimeline
 from service.StreamingVad import StreamingVad, VadEvent
 
-MIN_SEGMENT_SAMPLES = int(0.3 * 16000)
+MIN_SEGMENT_SAMPLES = int(0.1 * 16000)
 MAX_SEGMENT_SAMPLES = 30 * 16000
 
 

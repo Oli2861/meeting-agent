@@ -105,7 +105,11 @@ class MeetingService:
                     len(pending),
                 )
         history = self.conversation_store.read_session(session.id)
-        assert history is not None
+        if history is None or len(history) < 1:
+            logging.info(
+                "Not responding, since history is empty for sessoin %s", str(session.id)
+            )
+            return
         answer: Optional[str] = await self.meeting_agent(history)
         logging.info("MeetingService: Agent's answer: %s", str(answer))
         if answer is not None:
