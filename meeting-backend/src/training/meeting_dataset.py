@@ -43,6 +43,8 @@ class Conversation(BaseModel):
     language: Literal["de", "en"] = "de"
     # each entry lists alternative spellings; the answer must contain one of them
     must_mention: List[List[str]] = []
+    # the meeting does not contain the answer: the bot must say so instead of guessing
+    unknown_to_bot: bool = False
     lines: List[Line]
 
     @model_validator(mode="after")
@@ -51,6 +53,8 @@ class Conversation(BaseModel):
             raise ValueError("a conversation ends with a person's turn")
         if self.must_mention and not self.should_speak:
             raise ValueError("only conversations where the bot speaks list facts")
+        if self.unknown_to_bot and (not self.should_speak or self.must_mention):
+            raise ValueError("unknown_to_bot needs should_speak and no facts to mention")
         return self
 
     def segments(self) -> List[str]:
@@ -80,17 +84,23 @@ def examples(path: Path = DATASET) -> List[dspy.Example]:
 
 
 def split(
-    dev_share: float = 0.3, seed: int = 0, path: Path = DATASET
-) -> Tuple[List[dspy.Example], List[dspy.Example]]:
-    """Train and dev sets, split per category so both contain every kind of case."""
+    val_share: float = 0.2, test_share: float = 0.2, seed: int = 42, path: Path = DATASET
+) -> Tuple[List[dspy.Example], List[dspy.Example], List[dspy.Example]]:
+    """
+    Train, validation and test sets, split per category so each set sees every kind of case.
+    GEPA picks its prompt by the validation set; only the test set says how good the prompt is.
+    Small categories keep at least one example in train.
+    """
     rng = random.Random(seed)
     by_category: dict[str, List[dspy.Example]] = {}
     for e in examples(path):
         by_category.setdefault(e.conversation.category, []).append(e)
-    train, dev = [], []
+    train, val, test = [], [], []
     for group in by_category.values():
         rng.shuffle(group)
-        n_dev = round(len(group) * dev_share)
-        dev += group[:n_dev]
-        train += group[n_dev:]
-    return train, dev
+        n_val = round(len(group) * val_share)
+        n_test = min(round(len(group) * test_share), len(group) - n_val - 1)
+        val += group[:n_val]
+        test += group[n_val : n_val + n_test]
+        train += group[n_val + n_test :]
+    return train, val, test

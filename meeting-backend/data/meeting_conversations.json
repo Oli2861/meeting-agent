@@ -347,7 +347,7 @@
     "id": "follow-up-detail",
     "category": "follow_up",
     "should_speak": true,
-    "reason": "A follow-up question right after the bot's answer is directed at the bot.",
+    "reason": "A follow-up to the bot's answer; no time was mentioned in the meeting, so the bot says it does not know.",
     "language": "de",
     "must_mention": [],
     "lines": [
@@ -365,7 +365,8 @@
         "speaker": "Anna",
         "text": "Und um welche Uhrzeit?"
       }
-    ]
+    ],
+    "unknown_to_bot": true
   },
   {
     "id": "follow-up-more",
@@ -1418,6 +1419,329 @@
         "role": "user",
         "speaker": "Anna",
         "text": "Okay, dann verschieben wir den Release bewusst auf Freitag, den dreizehnten."
+      }
+    ]
+  },
+  {
+    "id": "unknown-budget",
+    "category": "unknown_to_bot",
+    "should_speak": true,
+    "unknown_to_bot": true,
+    "reason": "The bot is asked by name for a figure nobody mentioned; it says it does not know instead of guessing.",
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Wir planen zwei Messen im Herbst."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Und die Agentur ist auch schon angefragt."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Meeting Bot, wie hoch war nochmal das Budget dafür?"
+      }
+    ]
+  },
+  {
+    "id": "unknown-owner-english",
+    "category": "unknown_to_bot",
+    "should_speak": true,
+    "unknown_to_bot": true,
+    "language": "en",
+    "reason": "The bot is asked who owns a task that was never assigned; it says so instead of naming someone.",
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "We still need to set up the deployment pipeline."
+      },
+      {
+        "role": "user",
+        "speaker": "Sarah",
+        "text": "Yes, before the release."
+      },
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Meeting Bot, who is doing the deployment?"
+      }
+    ]
+  },
+  {
+    "id": "unknown-next-date",
+    "category": "unknown_to_bot",
+    "should_speak": true,
+    "unknown_to_bot": true,
+    "reason": "The bot is asked for a date the meeting never set; it says it was not mentioned.",
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Der Kunde war mit der Demo zufrieden."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Meeting Bot, wann ist der nächste Termin mit dem Kunden?"
+      }
+    ]
+  },
+  {
+    "id": "wrap-up-three-todos",
+    "category": "wrap_up",
+    "should_speak": true,
+    "reason": "The meeting ends without anybody listing the three to-dos; the bot lists them.",
+    "must_mention": [
+      [
+        "David"
+      ],
+      [
+        "Testumgebung"
+      ],
+      [
+        "Clara"
+      ],
+      [
+        "Demo"
+      ],
+      [
+        "Ben"
+      ],
+      [
+        "Kunde"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "David richtet die Testumgebung ein."
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Okay."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Clara bereitet die Demo vor."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Mach ich."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Und Ben ruft den Kunden an."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Ja."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Okay, das war's von meiner Seite. Bis nächste Woche!"
+      }
+    ]
+  },
+  {
+    "id": "wrap-up-with-deadline",
+    "category": "wrap_up",
+    "should_speak": true,
+    "reason": "The meeting ends; a to-do with a deadline was agreed but not repeated; the bot lists it.",
+    "must_mention": [
+      [
+        "Clara"
+      ],
+      [
+        "Doku",
+        "Dokumentation"
+      ],
+      [
+        "Mittwoch"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Die API ist fertig."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Dann schreibt Clara die Doku bis Mittwoch."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Passt."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Super, dann machen wir hier Schluss."
+      }
+    ]
+  },
+  {
+    "id": "wrap-up-english-two",
+    "category": "wrap_up",
+    "should_speak": true,
+    "language": "en",
+    "reason": "An English meeting ends without a list of action items; the bot lists them.",
+    "must_mention": [
+      [
+        "Sarah"
+      ],
+      [
+        "budget"
+      ],
+      [
+        "Tom"
+      ],
+      [
+        "agency"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Sarah, could you check the budget again?"
+      },
+      {
+        "role": "user",
+        "speaker": "Sarah",
+        "text": "Sure."
+      },
+      {
+        "role": "user",
+        "speaker": "Sarah",
+        "text": "And Tom contacts the agency."
+      },
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Will do."
+      },
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Alright, let's wrap up here. Thanks!"
+      }
+    ]
+  },
+  {
+    "id": "recap-where-do-we-stand",
+    "category": "recap_request",
+    "should_speak": true,
+    "reason": "Somebody asks the group where things stand and nobody answers; the bot gives an overview.",
+    "must_mention": [
+      [
+        "Freitag"
+      ],
+      [
+        "David"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Wir haben den Release auf Freitag verschoben."
+      },
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Und David übernimmt das Monitoring."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Puh, das war viel. Wo stehen wir jetzt eigentlich?"
+      }
+    ]
+  },
+  {
+    "id": "recap-english",
+    "category": "recap_request",
+    "should_speak": true,
+    "language": "en",
+    "reason": "An English participant lost the thread and asks what was decided; the bot gives an overview.",
+    "must_mention": [
+      [
+        "Monday"
+      ],
+      [
+        "Sarah"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "The launch moves to Monday."
+      },
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Sarah writes the press release."
+      },
+      {
+        "role": "user",
+        "speaker": "Unknown",
+        "text": "Sorry, I dropped out for a second. What did we decide?"
+      }
+    ]
+  },
+  {
+    "id": "recap-after-long-discussion",
+    "category": "recap_request",
+    "should_speak": true,
+    "reason": "After a long discussion someone asks for a short summary; the bot gives it.",
+    "must_mention": [
+      [
+        "unten"
+      ],
+      [
+        "Leiste"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Ich würde den Button nach oben rechts setzen."
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Auf dem Handy ist das schwer zu erreichen."
+      },
+      {
+        "role": "user",
+        "speaker": "Clara",
+        "text": "Dann unten als feste Leiste."
+      },
+      {
+        "role": "user",
+        "speaker": "David",
+        "text": "Ja, so machen wir es."
+      },
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Kann das mal jemand kurz zusammenfassen?"
       }
     ]
   }

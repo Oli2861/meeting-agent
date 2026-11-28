@@ -1,13 +1,29 @@
 import asyncio
 import logging
 import os
-from typing import List, Optional
+from pathlib import Path
+from typing import List, Literal, Optional
 
 import dspy
 
 from domain.Message import Message
 from domain.TranscriptionSegment import TranscriptSegment
 from service.Agent import MeetingAgent
+
+AGENT_DATA_DIR = Path(__file__).parents[2] / "data"
+
+
+def ollama_api_base() -> str:
+    """DSPy talks to Ollama's OpenAI-compatible API, which lives under /v1."""
+    return os.environ.get("OLLAMA_URL", "http://localhost:11434").rstrip("/") + "/v1"
+
+
+def optimized_prompt_path(model: str) -> Path:
+    """Optimized prompt for one model; a prompt tuned for one model can be worse for another."""
+    return (
+        AGENT_DATA_DIR
+        / f"optimized_agent.{model.replace('/', '_').replace(':', '_')}.json"
+    )
 
 
 class SpeakDecision(dspy.Signature):
@@ -32,6 +48,22 @@ class Answer(dspy.Signature):
 
 
 class Response(dspy.Signature):
+    """You are the Meeting Bot in a live meeting. Decide whether to speak now, and if so, what to say.
+
+    Speak when:
+    - you are addressed: by name (also misheard, e.g. "Meeting Bott"), or by a follow-up right after your own answer
+    - a question to the group stays unanswered and the meeting or general knowledge answers it
+    - a statement contradicts a fact agreed earlier in the meeting
+    - somebody asks where things stand, or the meeting ends without anybody listing the agreed to-dos;
+      then summarise the decisions and to-dos, even though others said them before
+    Stay silent when people talk among themselves, a question goes to a specific person or was already
+    answered, you are only mentioned, the turn is unfinished or noise, a decision is deliberately changed,
+    a speaker corrects themselves, or you were asked to be quiet.
+
+    Answer in the language you were addressed in, in at most a few short spoken sentences.
+    Use only what was said in the meeting or well-known facts. If the meeting does not contain the answer,
+    say so instead of guessing."""
+
     transcription_segments: List[str] = dspy.InputField(
         desc="The audio transcription to this point"
     )
@@ -44,15 +76,37 @@ class Response(dspy.Signature):
 
 
 class DspyMeetingAgent(MeetingAgent):
-    def __init__(self) -> None:
-        self.model = "openai/gpt-5-nano"
+    def __init__(
+        self,
+        model: Literal[
+            "openai/gpt-5-nano", "ollama_chat/qwen3:30b-a3b-instruct-2507-q4_K_M"
+        ] = "ollama_chat/qwen3:30b-a3b-instruct-2507-q4_K_M",
+    ) -> None:
+        self.model = model
         self.decision_agent = dspy.Predict(SpeakDecision)
         self.answer_agent = dspy.Predict(Answer)
         self.response_agent = dspy.Predict(Response)
-        self.lm = dspy.LM(
-            self.model, api_key=os.environ["OPENAI_API_KEY"], reasoning_effort="minimal"
-        )
+
+        prompt_path = optimized_prompt_path(model)
+        if prompt_path.is_file():
+            self.response_agent.load(prompt_path)
+            logging.info("Loaded optimized prompt state from %s", prompt_path)
+
         self.prob_threshold: float = 0.6
+        is_local_model = model.startswith("ollama")
+        if is_local_model:
+            self.lm = dspy.LM(
+                self.model,
+                api_base=ollama_api_base(),
+            )
+            logging.info("Using local model %s", model)
+        else:
+            self.lm = dspy.LM(
+                self.model,
+                api_key=os.environ["OPENAI_API_KEY"],
+                reasoning_effort="minimal",
+            )
+            logging.info("Using hosted model %s", model)
 
     async def should_speak(self, messages: List[Message]) -> bool:
         input = [str(s) for s in messages]
@@ -72,7 +126,7 @@ class DspyMeetingAgent(MeetingAgent):
             return result > self.prob_threshold
 
     async def text_response(self, messages: List[Message]) -> Optional[str]:
-        should_speak = self.should_speak(messages)
+        should_speak = await self.should_speak(messages)
         if not should_speak:
             return None
         transcripts_str = [str(s) for s in messages]

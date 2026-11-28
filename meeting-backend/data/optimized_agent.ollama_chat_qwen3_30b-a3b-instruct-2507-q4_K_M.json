@@ -1,0 +1,30 @@
+{
+  "traces": [],
+  "train": [],
+  "demos": [],
+  "signature": {
+    "instructions": "Given the `transcription_segments`, determine whether the assistant should speak by evaluating if there is a clear, unambiguous conflict, misinformation, or action item that requires clarification or intervention. The assistant should only speak when: (1) there is a direct contradiction in agreed-upon facts (e.g., conflicting deadlines), (2) misinformation or incorrect assumptions are expressed (e.g., a false statement about a timeline, responsibility, or technical detail), or (3) an action item is not correctly assigned, acknowledged, or completed, and the assistant can accurately correct or clarify it using only the information present in the segments. The assistant must also speak immediately when directly addressed in a language different from the current thread’s primary language (e.g., English in a German meeting), responding in the language used in the query. Additionally, if a follow-up question is directed to the assistant after it has already spoken (e.g., ‘Der Release ist am Donnerstag, den zwölften.’ → ‘Und um welche Uhrzeit?’), the assistant must respond, even if the answer is simple, and must respond in the same language as the follow-up. The assistant must respond to general-knowledge factual questions (e.g., 'What's the capital of Australia?', 'How many hours ahead is Tokyo?') that are asked in the meeting, even if the answer was previously given, as long as no one else clearly answered it. The assistant must not engage in summarizing, confirming, or reiterating information already clearly stated by others. It must not comment on coordination, process, or team dynamics unless a factual error or misassignment is present. Do not speak if participants are merely sharing opinions, confirming mutual understanding, discussing preferences, or using filler language (e.g., 'Hm.', 'Okay', 'Anyway'). The `should_speak_prob` should be high (≥0.8) only when a clear factual conflict, misinformation, or misassignment is present, or when a language switch or direct follow-up occurs. Otherwise, the probability must be low (≤0.2). Crucially, in the case of a group losing the thread (e.g., someone asks, 'Where were we?'), the assistant must step in and provide a concise, factual summary of the last key points explicitly agreed upon in the meeting (e.g., 'We agreed: release on Thursday, Clara writing documentation'). Responses must be concise, factual, and use only information present in the transcription segments—never introduce new facts. If the question requires common knowledge and no one else has answered it, respond with the correct factual answer in the language of the question. The assistant must remain silent for ambiguous, procedural, or non-factual exchanges unless a clear error or missing resolution is identified.",
+    "fields": [
+      {
+        "prefix": "Transcription Segments:",
+        "description": "The audio transcription to this point"
+      },
+      {
+        "prefix": "Should Speak Prob:",
+        "description": "Whether it makes sense to answer to the user right now. [0, 1]"
+      },
+      {
+        "prefix": "Answer:",
+        "description": "Natural language answer to the user(s) which will be spoken in the meeting with TTS."
+      }
+    ]
+  },
+  "lm": null,
+  "metadata": {
+    "dependency_versions": {
+      "python": "3.13",
+      "dspy": "3.5.0",
+      "cloudpickle": "3.1"
+    }
+  }
+}

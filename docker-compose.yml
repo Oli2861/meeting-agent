@@ -4,40 +4,16 @@ services:
     ports:
       - 7869:11434
     volumes:
-      - .:/code
       - ./ollama/ollama:/root/.ollama
+      - ./ollama_entrypoint.sh:/entrypoint.sh
+    entrypoint: ["/usr/bin/bash", "/entrypoint.sh"]
     container_name: ollama
-    pull_policy: always
-    tty: true
     restart: always
     environment:
       - OLLAMA_KEEP_ALIVE=24h
       - OLLAMA_HOST=0.0.0.0
     networks:
-      - ollama-docker
-
-  ollama-webui:
-    image: ghcr.io/open-webui/open-webui:main
-    container_name: ollama-webui
-    volumes:
-      - ./ollama/ollama-webui:/app/backend/data
-    depends_on:
-      - ollama
-    ports:
-      - 3000:8080
-    environment: # https://docs.openwebui.com/getting-started/env-configuration#default_models
-      - OLLAMA_BASE_URLS=http://host.docker.internal:7869 #comma separated ollama hosts
-      - ENV=dev
-      - WEBUI_AUTH=False
-      - WEBUI_NAME=valiantlynx AI
-      - WEBUI_URL=http://localhost:3000
-      - WEBUI_SECRET_KEY=t0p-s3cr3t
-      - NO_PROXY=host.docker.internal
-    extra_hosts:
-      - host.docker.internal:host-gateway
-    restart: unless-stopped
-    networks:
-      - ollama-docker
+      - meeting-agent-docker
 
   meeting-backend:
     build: ./meeting-backend
@@ -46,12 +22,17 @@ services:
     environment:
       - OPENAI_API_KEY=${OPENAI_API_KEY:?set OPENAI_API_KEY}
       - WHISPER_DEVICE=cpu
+      - OLLAMA_URL=http://ollama:11434
+    depends_on:
+      - ollama
     volumes:
       - meeting-backend-models:/models # Whisper, Smart Turn and Piper, downloaded on first start
     restart: unless-stopped
+    networks:
+      - meeting-agent-docker
 
 networks:
-  ollama-docker:
+  meeting-agent-docker:
     external: false
 
 volumes:

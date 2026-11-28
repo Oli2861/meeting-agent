@@ -4,7 +4,7 @@ from uuid import uuid4
 import pytest
 from dspy.utils.dummies import DummyLM
 
-from adapters.DspyMeetingAgent import DspyMeetingAgent
+from adapters.DspyMeetingAgent import DspyMeetingAgent, optimized_prompt_path
 from domain.TranscriptionSegment import TranscriptSegment
 
 SESSION = uuid4()
@@ -53,3 +53,14 @@ def test_one_model_call_per_turn():
     agent = agent_answering({"should_speak_prob": 0.9, "answer": "Sure."})
     asyncio.run(agent(MEETING))
     assert len(agent.lm.history) == 1
+
+
+def test_loads_the_optimized_prompt_of_its_own_model(monkeypatch, tmp_path):
+    monkeypatch.setattr("adapters.DspyMeetingAgent.AGENT_DATA_DIR", tmp_path)
+    optimized = DspyMeetingAgent("openai/gpt-5-nano").response_agent
+    optimized.signature = optimized.signature.with_instructions("Speak only when addressed.")
+    optimized.save(optimized_prompt_path("openai/gpt-5-nano"))
+
+    assert DspyMeetingAgent("openai/gpt-5-nano").response_agent.signature.instructions == "Speak only when addressed."
+    other = DspyMeetingAgent("ollama_chat/qwen3:30b-a3b-instruct-2507-q4_K_M")
+    assert other.response_agent.signature.instructions != "Speak only when addressed."
