@@ -63,6 +63,20 @@ ENGLISH = {
 }
 
 
+# ways to admit that the meeting does not contain the answer
+UNKNOWN_PHRASES = (
+    "weiß ich nicht", "weiß nicht", "nicht erwähnt", "nicht genannt", "nicht besprochen",
+    "keine information", "keine angabe", "nicht bekannt", "nicht festgelegt", "noch nicht",
+    "don't know", "do not know", "not mentioned", "wasn't mentioned", "was not mentioned",
+    "not discussed", "no information", "not been assigned", "wasn't assigned", "not assigned",
+    "not decided", "not set",
+)
+
+
+def admits_unknown(answer: str) -> bool:
+    return any(p in answer.lower() for p in UNKNOWN_PHRASES)
+
+
 def spoke(pred: dspy.Prediction) -> bool:
     """
     Extracts speak decision from prediction
@@ -102,6 +116,7 @@ def metric(
     - Speak cases:
         - 0 for staying silent
         - otherwise 0.5 for the decision plus 0.3 for the facts it must mention, 0.1 for the language and 0.1 for a spoken length.
+        - when the meeting does not contain the answer, the 0.3 go to saying so instead of guessing.
     """
     label: Conversation = gold.conversation
     if not label.should_speak:
@@ -131,6 +146,11 @@ def metric(
     facts = 1.0 - len(missing) / len(label.must_mention) if label.must_mention else 1.0
     if missing:
         notes.append(f"The answer is missing: {', '.join(missing)}.")
+    if label.unknown_to_bot and not admits_unknown(answer):
+        facts = 0.0
+        notes.append(
+            "Nobody in the meeting said this. Say that it was not mentioned instead of guessing."
+        )
     language_ok = language_of(answer) in (label.language, None)
     if not language_ok:
         notes.append(f"Answer in the language the bot was spoken to ({label.language}).")
