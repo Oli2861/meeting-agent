@@ -1,5 +1,7 @@
 import logging
 import os
+import platform
+import sys
 from contextlib import asynccontextmanager
 from typing import Callable, List
 
@@ -28,9 +30,19 @@ logging.basicConfig(level=logging.INFO)
 DEFAULT_LANGUAGE = "de"
 
 
+def _default_whisper_device() -> str:
+    if sys.platform == "darwin" and platform.machine() == "arm64":
+        return "mlx"
+    return "cpu"
+
+
 def make_whisper() -> Transcriber:
-    """WHISPER_DEVICE: mps on Apple Silicon (default), cpu in Docker / on Linux."""
-    device = os.environ.get("WHISPER_DEVICE", "mps")
+    """WHISPER_DEVICE: mlx on Apple Silicon (default), mps, cuda, or cpu (Docker / Linux)."""
+    device = os.environ.get("WHISPER_DEVICE", _default_whisper_device())
+    if device == "mlx":
+        from adapters.MlxWhisperTranscriber import MlxWhisperTranscriber
+
+        return MlxWhisperTranscriber(language=DEFAULT_LANGUAGE)
     return WhisperTranscriber(
         device=device,  # type: ignore[arg-type]
         compute_type="int8" if device == "cpu" else "float16",

@@ -33,7 +33,10 @@ class WhisperTranscriber(Transcriber):
     def _transcribe(self, pcm: np.ndarray) -> str:
         audio_input = pcm.astype(np.float32) / 32768
         segments, _ = self.model.transcribe(
-            audio_input, vad_filter=False, language=self.language
+            audio_input,
+            vad_filter=False,
+            language=self.language,
+            beam_size=1,  # Decode only  1 instead of 5 hypothesis for speed up
         )
         return " ".join(s.text.strip() for s in segments)
 

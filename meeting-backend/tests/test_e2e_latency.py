@@ -24,7 +24,7 @@ from adapters.DspyMeetingAgent import DspyMeetingAgent, ollama_api_base
 from adapters.PiperTextToSpeech import VOICE_DE, VOICES_REPO, PiperTextToSpeech
 from adapters.SmartTurnDetector import MODEL_FILE, MODEL_REPO, SmartTurnDetector
 from domain.Message import Message
-from main import create_app, make_piper, make_whisper
+from main import _default_whisper_device, create_app, make_piper, make_whisper
 from service.audio_utilities import SAMPLE_RATE
 
 # Latency budgets for a live meeting (seconds from end of speech to first reply audio).
@@ -39,8 +39,14 @@ CHUNK_BYTES = int(SAMPLE_RATE * CHUNK_SECONDS) * 2  # 16-bit mono PCM
 LEADING_SILENCE = bytes(int(SAMPLE_RATE * 0.2) * 2)
 TRAILING_SILENCE = bytes(int(SAMPLE_RATE * 0.5) * 2)  # > 200 ms TurnTracker silence
 
+_WHISPER_DEVICE = os.environ.get("WHISPER_DEVICE", _default_whisper_device())
 WHISPER_CACHED = isinstance(
-    try_to_load_from_cache("mobiuslabsgmbh/faster-whisper-large-v3-turbo", "model.bin"),
+    try_to_load_from_cache(
+        "mlx-community/whisper-large-v3-turbo"
+        if _WHISPER_DEVICE == "mlx"
+        else "mobiuslabsgmbh/faster-whisper-large-v3-turbo",
+        "weights.safetensors" if _WHISPER_DEVICE == "mlx" else "model.bin",
+    ),
     str,
 )
 SMART_TURN_CACHED = isinstance(try_to_load_from_cache(MODEL_REPO, MODEL_FILE), str)
@@ -250,10 +256,15 @@ def test_audio_pipeline_latency_for_meeting(german_question_pcm):
 def test_full_e2e_meeting_latency(german_question_pcm):
     """Full real E2E over /agent/ws: VAD + Smart Turn + Whisper + DspyMeetingAgent + Piper."""
     recorder = LatencyRecorder()
+    def make_uncached_agent():
+        agent = DspyMeetingAgent()
+        agent.lm.cache = False
+        return TimedMeetingAgent(agent, recorder)
+
     app = create_app(
         make_transcriber=lambda: TimedTranscriber(make_whisper(), recorder),
         make_turn_detector=lambda: TimedTurnDetector(SmartTurnDetector(), recorder),
-        make_meeting_agent=lambda: TimedMeetingAgent(DspyMeetingAgent(), recorder),
+        make_meeting_agent=make_uncached_agent,
         make_tts=lambda: TimedTextToSpeech(make_piper(), recorder),
     )
 
