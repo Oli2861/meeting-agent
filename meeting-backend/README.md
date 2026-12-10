@@ -110,9 +110,11 @@ Measured on Apple Silicon (macOS) using the same ~4.7 s German utterance (`"Meet
 | `faster-whisper` | `cpu` / `int8` | `beam_size=1` | **6.62 s** | 6.57, 6.64, 6.62 | 0.37× |
 | `faster-whisper` | `cpu` / `int8` | `beam_size=5` | **7.02 s** | 7.01, 7.02, 9.89 | 0.35× |
 
-### End-to-End Audio Pipeline Breakdown (`tests/test_e2e_latency.py`, without LLM)
+### End-to-End Pipeline Breakdown (`tests/test_e2e_latency.py`)
 
-| Whisper model (`faster-whisper` MPS, `beam_size=5`) | Smart Turn v3 | Whisper | Piper TTS (`de`) | Total |
-|---|---:|---:|---:|---:|
-| `small` | 0.04 s | 0.80 s | 0.04 s | **0.95 s** |
-| `large-v3-turbo` | 0.03 s | 3.06 s | 0.05 s | **3.23 s** |
+| Config | Smart Turn v3 | Whisper | Agent (uncached) | Piper TTS (`de`) | Total |
+|---|---:|---:|---:|---:|---:|
+| `faster-whisper` `small` (MPS, `beam=5`, no LLM) | 0.04 s | 0.80 s | — | 0.04 s | **0.95 s** |
+| `faster-whisper` `large-v3-turbo` (MPS, `beam=5`, no LLM) | 0.03 s | 3.06 s | — | 0.05 s | **3.23 s** |
+| `mlx-whisper` `large-v3-turbo` (MLX, no LLM) | 0.04 s | 1.15 s | — | 0.14 s | **1.41 s** |
+| **`mlx-whisper` `large-v3-turbo` + Ollama `qwen3:30b-a3b`** | **0.03 s** | **1.45 s** | **2.06 s** | **0.22 s** | **3.85 s** |
