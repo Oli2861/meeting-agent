@@ -25,20 +25,28 @@ logging.getLogger(__name__)
 logging.basicConfig(level=logging.INFO)
 
 
+DEFAULT_LANGUAGE = "de"
+
+
 def make_whisper() -> Transcriber:
     """WHISPER_DEVICE: mps on Apple Silicon (default), cpu in Docker / on Linux."""
     device = os.environ.get("WHISPER_DEVICE", "mps")
     return WhisperTranscriber(
         device=device,  # type: ignore[arg-type]
         compute_type="int8" if device == "cpu" else "float16",
+        language=DEFAULT_LANGUAGE,
     )
+
+
+def make_piper() -> TextToSpeechProvider:
+    return PiperTextToSpeech(language=DEFAULT_LANGUAGE)
 
 
 def create_app(
     make_transcriber: Callable[[], Transcriber] = make_whisper,
     make_turn_detector: Callable[[], TurnDetector] = SmartTurnDetector,
     make_meeting_agent: Callable[[], MeetingAgent] = DspyMeetingAgent,
-    make_tts: Callable[[], TextToSpeechProvider] = PiperTextToSpeech,
+    make_tts: Callable[[], TextToSpeechProvider] = make_piper,
 ) -> FastAPI:
     @asynccontextmanager
     async def lifespan(app: FastAPI):

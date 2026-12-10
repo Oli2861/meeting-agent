@@ -13,7 +13,7 @@ from service.Transcriber import Transcriber
 class WhisperTranscriber(Transcriber):
     def __init__(
         self,
-        model_size: str = "small",
+        model_size: str = "large-v3-turbo",
         device: Literal["cpu", "mps", "cuda"] = "mps",
         compute_type: Literal["int8", "int16", "float16", "bfloat16"] = "float16",
         language: Optional[str] = "de",

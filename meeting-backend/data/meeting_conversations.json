@@ -1744,5 +1744,109 @@
         "text": "Kann das mal jemand kurz zusammenfassen?"
       }
     ]
+  },
+  {
+    "id": "greeting-hallo",
+    "category": "greeting",
+    "should_speak": true,
+    "reason": "A participant greets the meeting; the bot greets back.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Hallo",
+        "Hi",
+        "Guten"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Unknown",
+        "text": "Hallo!"
+      }
+    ]
+  },
+  {
+    "id": "greeting-hallo-dot",
+    "category": "greeting",
+    "should_speak": true,
+    "reason": "A participant opens with a greeting; the bot greets back.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Hallo",
+        "Hi",
+        "Guten"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Oliver Schmid",
+        "text": "Hallo."
+      }
+    ]
+  },
+  {
+    "id": "greeting-good-morning",
+    "category": "greeting",
+    "should_speak": true,
+    "reason": "A participant says good morning; the bot greets back.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Morgen",
+        "Hallo",
+        "Hi"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Anna",
+        "text": "Guten Morgen!"
+      }
+    ]
+  },
+  {
+    "id": "greeting-addressed",
+    "category": "greeting",
+    "should_speak": true,
+    "reason": "A participant greets the bot directly.",
+    "language": "de",
+    "must_mention": [
+      [
+        "Hallo",
+        "Hi"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Ben",
+        "text": "Hallo, Meeting Bot!"
+      }
+    ]
+  },
+  {
+    "id": "greeting-english",
+    "category": "greeting",
+    "should_speak": true,
+    "reason": "A participant greets in English; the bot greets back in English.",
+    "language": "en",
+    "must_mention": [
+      [
+        "Hello",
+        "Hi",
+        "Hey"
+      ]
+    ],
+    "lines": [
+      {
+        "role": "user",
+        "speaker": "Tom",
+        "text": "Hello!"
+      }
+    ]
   }
 ]

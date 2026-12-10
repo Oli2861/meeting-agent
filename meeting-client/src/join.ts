@@ -52,7 +52,7 @@ try {
     await teams.startSpeakerTracking({ debug: process.env.SPEAKER_DEBUG === "1" })
     await teams.unmute()
     await page.waitForTimeout(3000)
-    await teams.handleAudioFrame(readWav16k("hello.wav"))
+    // await teams.handleAudioFrame(readWav16k("hello.wav"))
     console.log(`[teams] in call, staying ${stayMs / 1000}s`)
     await page.waitForTimeout(stayMs)
     await teams.leave()
@@ -62,6 +62,7 @@ try {
     await teams.snap("error").catch(() => { })
 } finally {
     writeWav("out/meeting.wav", teams.chunks)
+    if (teams.replyChunks.length) writeWav("out/bot-reply.wav", teams.replyChunks)
     await browser.close()
 }
 

@@ -174,15 +174,20 @@ export function mediaLayer() {
         #onTrack = async (ev: RTCTrackEvent) => {
             if (ev.track.kind !== "audio") return
             const track = ev.track
-            console.log("page: tapped remote audio track", track.id)
+            const receiver = ev.receiver
+            console.log("page: tapped remote audio track", track.id, `enabled=${track.enabled} muted=${track.muted}`)
 
             try {
                 const { tapNode: n } = await ensureAudio()
                 const stream = new MediaStream([track])
-                // Chromium gives Web Audio only silence for a remote WebRTC track that no media element plays
-                const sink = new Audio()
+                // Chromium gives Web Audio only silence for a remote WebRTC track that no media element plays.
+                // Keep the muted sink in the DOM so Chromium does not suspend or collect it.
+                const sink = document.createElement("audio")
                 sink.muted = true
+                sink.autoplay = true
+                sink.style.display = "none"
                 sink.srcObject = stream
+                document.body?.appendChild(sink)
                 sink.play().catch((e) => console.log("page: sink play failed", e instanceof Error ? e.message : e))
                 const srcNode = ctx.createMediaStreamSource(stream)
                 srcNode.connect(n)
@@ -192,9 +197,35 @@ export function mediaLayer() {
                     console.log("page: track ended", track.id)
                     srcNode.disconnect()
                     sink.srcObject = null
+                    sink.remove()
                 })
                 track.addEventListener("mute", () => console.log("page: track muted", track.id))
-                track.addEventListener("unmute", () => console.log("page: track unmuted", track.id))
+                track.addEventListener("unmute", async () => {
+                    if (ctx.state !== "running") await ctx.resume()
+                    if (sink.paused) {
+                        sink.play().catch((e) => console.log("page: sink play on unmute failed", e instanceof Error ? e.message : e))
+                    }
+                    console.log(
+                        "page: track unmuted",
+                        track.id,
+                        `enabled=${track.enabled} ctx=${ctx.state} sinkPaused=${sink.paused}`
+                    )
+                    // Log inbound RTP stats shortly after unmute to verify real audio packets arrive
+                    setTimeout(async () => {
+                        try {
+                            const stats = await receiver.getStats()
+                            stats.forEach((r: any) => {
+                                if (r.type === "inbound-rtp" && r.kind === "audio") {
+                                    console.log(
+                                        "page: rtp stats",
+                                        track.id,
+                                        `bytes=${r.bytesReceived} packets=${r.packetsReceived} audioLevel=${r.audioLevel ?? "n/a"}`
+                                    )
+                                }
+                            })
+                        } catch { /* ignore */ }
+                    }, 1500)
+                })
             } catch (e) {
                 console.log("page: tap failed", e instanceof Error ? e.message : e)
             }

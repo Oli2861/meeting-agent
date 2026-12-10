@@ -1,7 +1,7 @@
 import asyncio
 from concurrent.futures import ThreadPoolExecutor
 from math import gcd
-from typing import Optional
+from typing import Literal, Optional
 
 import numpy as np
 from huggingface_hub import hf_hub_download
@@ -16,15 +16,31 @@ VOICE_DE = "de/de_DE/thorsten/medium/de_DE-thorsten-medium"
 # https://github.com/OHF-Voice/piper1-gpl/blob/main/docs/API_PYTHON.md
 
 
+VOICES = {
+    "de": VOICE_DE,
+    "en": VOICE_EN,
+}
+
+
 class PiperTextToSpeech:
-    def __init__(self, model_path: Optional[str] = None) -> None:
+    def __init__(
+        self,
+        model_path: Optional[str] = None,
+        language: Literal["de", "en"] = "de",
+    ) -> None:
         """
         model_path (str): local ONNX voice with its .onnx.json next to it
+        language (str): voice language to download when model_path is not provided (default: "de")
         """
         self.executor = ThreadPoolExecutor(max_workers=1)
         if model_path is None:
-            hf_hub_download(VOICES_REPO, f"{VOICE_DE}.onnx.json")
-            model_path = hf_hub_download(VOICES_REPO, f"{VOICE_DE}.onnx")
+            if language not in VOICES:
+                raise ValueError(
+                    f"Unsupported language {language!r}; choose from {list(VOICES)}"
+                )
+            voice = VOICES[language]
+            hf_hub_download(VOICES_REPO, f"{voice}.onnx.json")
+            model_path = hf_hub_download(VOICES_REPO, f"{voice}.onnx")
         self.voice = PiperVoice.load(model_path)
 
     def _synthesize(self, text: str) -> bytes:

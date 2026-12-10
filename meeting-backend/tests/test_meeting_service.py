@@ -24,7 +24,8 @@ async def feed(service: MeetingService, session: Session, pcm: bytes, speakers_a
     for i in range(0, len(pcm), FRAME_BYTES):
         await service.handle_pcm(pcm[i : i + FRAME_BYTES], session, speakers_at(i // 2))
     while service.tasks:  # tasks can start further tasks (turn check -> response)
-        await asyncio.gather(*service.tasks, return_exceptions=True)
+        pending = [t for tasks in service.tasks.values() for t in tasks]
+        await asyncio.gather(*pending, return_exceptions=True)
 
 
 def test_speech_segments_are_transcribed_and_stored(hello_pcm):

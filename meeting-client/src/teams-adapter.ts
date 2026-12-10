@@ -119,9 +119,14 @@ class TeamsAdapter {
     // used to collect data for WAV file (44-byte header + samples)
     public chunks: { start: number, pcm: Int16Array }[] = []
     private lastStart: number | null = null
+    private windowPeak = 0
     async onPcm(start: number, samples: number[]) {
         // JSON array -> 16bit audio in an int array
         const pcm = Int16Array.from(samples)
+        for (let i = 0; i < pcm.length; i++) {
+            const a = Math.abs(pcm[i])
+            if (a > this.windowPeak) this.windowPeak = a
+        }
         if (this.lastStart !== null && start !== this.lastStart + pcm.length) {
             console.log(`[audio] gap: expected ${this.lastStart + pcm.length}, got ${start}`)
         }
@@ -129,7 +134,8 @@ class TeamsAdapter {
         this.chunks.push({ start, pcm })
         if (this.chunks.length % 10 === 0) {
             const seconds = this.chunks.reduce((sum, c) => sum + c.pcm.length, 0) / SAMPLE_RATE
-            console.log(`[audio] ${this.chunks.length} chunks, ${seconds.toFixed(1)} s`)
+            console.log(`[audio] ${this.chunks.length} chunks, ${seconds.toFixed(1)} s (peak=${this.windowPeak})`)
+            this.windowPeak = 0
         }
 
         await Promise.all(this.observers.map((o) => o.onAudio(start, pcm, this.speakers)))
@@ -153,6 +159,8 @@ class TeamsAdapter {
 
 export class TeamsManager extends TeamsAdapter implements BotListener {
     private speakQueue: Promise<void> = Promise.resolve()
+    public replyChunks: { start: number, pcm: Int16Array }[] = []
+    private replySampleOffset = 0
 
     constructor(page: Page, observers: TeamsEventListener[], config: TeamsAdapterConfig) {
         super(page, observers, config)
@@ -160,6 +168,8 @@ export class TeamsManager extends TeamsAdapter implements BotListener {
 
     // Process received agent events
     async handleAudioFrame(frame: Int16Array) {
+        this.replyChunks.push({ start: this.replySampleOffset, pcm: frame })
+        this.replySampleOffset += frame.length
         this.speakQueue = this.speakQueue
             .then(() => speakSamples(this.page, frame))
             .catch((err) => console.error("[speak] failed ", err))

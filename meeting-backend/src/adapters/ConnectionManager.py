@@ -19,6 +19,7 @@ class ConnectionManager:
         self.connections.append(connection)
 
     def disconnect(self, connection: Connection):
+        self.service.cancel_tasks_for(connection.session.id)
         self.connections.remove(connection)
 
     async def send_json(self, connection: Connection, data: Dict[str, Any]):

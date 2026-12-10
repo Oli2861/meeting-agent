@@ -11,6 +11,13 @@ from domain.TranscriptionSegment import TranscriptSegment
 from service.Agent import MeetingAgent
 
 AGENT_DATA_DIR = Path(__file__).parents[2] / "data"
+SPEAK_THRESHOLD = 0.5
+
+
+def _parse_prob(value: object) -> float:
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(f"Expected numeric probability; got: {type(value)} - {value}")
+    return float(value)
 
 
 def ollama_api_base() -> str:
@@ -51,7 +58,8 @@ class Response(dspy.Signature):
     """You are the Meeting Bot in a live meeting. Decide whether to speak now, and if so, what to say.
 
     Speak when:
-    - you are addressed: by name (also misheard, e.g. "Meeting Bott"), or by a follow-up right after your own answer
+    - someone greets the meeting or the bot (e.g. "Hallo", "Hi", "Guten Morgen"); reply with a brief friendly greeting
+    - you are addressed: by name ("Meeting Bot", "Meeting Agent", "Agent", also misheard, e.g. "Meeting Bott", "Meeting again"), or by a follow-up right after your own answer
     - a question to the group stays unanswered and the meeting or general knowledge answers it
     - a statement contradicts a fact agreed earlier in the meeting
     - somebody asks where things stand, or the meeting ends without anybody listing the agreed to-dos;
@@ -60,7 +68,7 @@ class Response(dspy.Signature):
     answered, you are only mentioned, the turn is unfinished or noise, a decision is deliberately changed,
     a speaker corrects themselves, or you were asked to be quiet.
 
-    Answer in the language you were addressed in, in at most a few short spoken sentences.
+    Answer in German by default (or in the language you were addressed in), in at most a few short spoken sentences.
     Use only what was said in the meeting or well-known facts. If the meeting does not contain the answer,
     say so instead of guessing."""
 
@@ -92,7 +100,7 @@ class DspyMeetingAgent(MeetingAgent):
             self.response_agent.load(prompt_path)
             logging.info("Loaded optimized prompt state from %s", prompt_path)
 
-        self.prob_threshold: float = 0.6
+        self.prob_threshold: float = SPEAK_THRESHOLD
         is_local_model = model.startswith("ollama")
         if is_local_model:
             self.lm = dspy.LM(
@@ -118,12 +126,8 @@ class DspyMeetingAgent(MeetingAgent):
                 str(prediction),
                 str(input),
             )
-            result = prediction.should_speak_prob
-            if not isinstance(result, float):
-                raise ValueError(
-                    f"Expected float result; got: {type(result)} - {result}"
-                )
-            return result > self.prob_threshold
+            result = _parse_prob(prediction.should_speak_prob)
+            return result >= self.prob_threshold
 
     async def text_response(self, messages: List[Message]) -> Optional[str]:
         should_speak = await self.should_speak(messages)
@@ -157,18 +161,21 @@ class DspyMeetingAgent(MeetingAgent):
                 str(prediction),
                 str(transcripts_str),
             )
-            should_speak_prob = prediction.should_speak_prob
-            if not isinstance(should_speak_prob, float):
-                raise ValueError(
-                    f"Expected float result; got: {type(should_speak_prob)} - {should_speak_prob}"
-                )
+            should_speak_prob = _parse_prob(prediction.should_speak_prob)
             if should_speak_prob < self.prob_threshold:
                 return None
 
             result = prediction.answer
+            if result is None:
+                logging.warning(
+                    "DspyMeetingAgent.__call__: should_speak_prob=%.2f but answer is None",
+                    should_speak_prob,
+                )
+                return None
             if not isinstance(result, str):
                 raise ValueError(f"Expected str result; got: {type(result)} - {result}")
-            return result
+            result = result.strip()
+            return result or None
 
 
 async def test_should_speak():

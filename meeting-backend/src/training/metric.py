@@ -3,9 +3,9 @@ from typing import Optional
 
 import dspy
 
+from adapters.DspyMeetingAgent import SPEAK_THRESHOLD
 from training.meeting_dataset import Conversation
 
-SPEAK_THRESHOLD = 0.6  # same as DspyMeetingAgent.prob_threshold
 MAX_SPOKEN_WORDS = 60  # longer answers take too long to listen to in a meeting
 
 GERMAN = {

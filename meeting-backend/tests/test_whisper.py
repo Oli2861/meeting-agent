@@ -12,8 +12,8 @@ from domain.Session import Session
 from service.MeetingService import MeetingService
 
 pytestmark = pytest.mark.skipif(
-    not isinstance(try_to_load_from_cache("Systran/faster-whisper-small", "model.bin"), str),
-    reason="Whisper 'small' model not cached; run the backend once to download it",
+    not isinstance(try_to_load_from_cache("mobiuslabsgmbh/faster-whisper-large-v3-turbo", "model.bin"), str),
+    reason="Whisper 'large-v3-turbo' model not cached; run the backend once to download it",
 )
 
 SILENCE = bytes(32000)  # 1 s
@@ -40,7 +40,9 @@ def test_pipeline_stores_whisper_transcript(whisper, hello_pcm):
         audio = SILENCE + hello_pcm + SILENCE
         for i in range(0, len(audio), 3200):
             await service.handle_pcm(audio[i : i + 3200], session, [])
-        await asyncio.gather(*service.tasks)
+        while service.tasks:
+            pending = [t for tasks in service.tasks.values() for t in tasks]
+            await asyncio.gather(*pending)
         return store.list(session.id)
 
     segments = asyncio.run(run())
