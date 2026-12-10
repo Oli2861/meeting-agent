@@ -98,6 +98,7 @@ class MeetingService:
                 segment.end,
             )
             return
+        logging.info("MeetingService: transcribed [%s] %r", segment.speaker, text)
         self.store.add(
             TranscriptSegment(
                 session_id=session_id,
@@ -148,6 +149,7 @@ class MeetingService:
         pending = set(self.transcriptions.get(session.id, ()))
         r = self.response_tasks.get(session.id, None)
         if r is not None and not r.done():
+            logging.info("MeetingService: cancelling in-flight response for newer turn")
             r.cancel("Scheduling task with newer info")
         new_task = asyncio.create_task(self._respond_to_turn(session, pending))
         self.response_tasks[session.id] = new_task

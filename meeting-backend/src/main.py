@@ -28,6 +28,7 @@ logging.basicConfig(level=logging.INFO)
 
 
 DEFAULT_LANGUAGE = "de"
+DEFAULT_AGENT_MODEL = "ollama_chat/qwen3:30b-a3b-instruct-2507-q4_K_M"
 
 
 def _default_whisper_device() -> str:
@@ -50,6 +51,11 @@ def make_whisper() -> Transcriber:
     )
 
 
+def make_agent() -> MeetingAgent:
+    """AGENT_MODEL: e.g. ollama_chat/qwen3:8b or openai/gpt-5-nano."""
+    return DspyMeetingAgent(model=os.environ.get("AGENT_MODEL", DEFAULT_AGENT_MODEL))
+
+
 def make_piper() -> TextToSpeechProvider:
     return PiperTextToSpeech(language=DEFAULT_LANGUAGE)
 
@@ -57,7 +63,7 @@ def make_piper() -> TextToSpeechProvider:
 def create_app(
     make_transcriber: Callable[[], Transcriber] = make_whisper,
     make_turn_detector: Callable[[], TurnDetector] = SmartTurnDetector,
-    make_meeting_agent: Callable[[], MeetingAgent] = DspyMeetingAgent,
+    make_meeting_agent: Callable[[], MeetingAgent] = make_agent,
     make_tts: Callable[[], TextToSpeechProvider] = make_piper,
 ) -> FastAPI:
     @asynccontextmanager

@@ -86,9 +86,7 @@ class Response(dspy.Signature):
 class DspyMeetingAgent(MeetingAgent):
     def __init__(
         self,
-        model: Literal[
-            "openai/gpt-5-nano", "ollama_chat/qwen3:30b-a3b-instruct-2507-q4_K_M"
-        ] = "ollama_chat/qwen3:30b-a3b-instruct-2507-q4_K_M",
+        model: str = "ollama_chat/qwen3:30b-a3b-instruct-2507-q4_K_M",
     ) -> None:
         self.model = model
         self.decision_agent = dspy.Predict(SpeakDecision)
